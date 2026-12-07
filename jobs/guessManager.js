@@ -10,8 +10,10 @@ const crypto = require('node:crypto');
 const config = require('../config.json');
 const User = require('../models/User');
 const GuessChallenge = require('../models/GuessChallenge');
+const HolodoriPersonalGuessDay = require('../models/HolodoriPersonalGuessDay');
+const HOLDO_GUESS = require('../config/holodoriPersonalGuess');
 const holo = require('../utils/guessHolodoriClient');
-const { cropSquare, unsquishCard, clipMp3, hasFfmpeg } = require('../utils/guessAssets');
+const { cropSquare, upscaleNearest, unsquishCard, clipMp3, hasFfmpeg } = require('../utils/guessAssets');
 const { bestMatch, maskedName } = require('../utils/guessMatcher');
 const halEvent = require('../utils/halEvent');
 const { optimizedInteractionPayload } = require('../utils/localizeInteractionEmbeds');
@@ -34,8 +36,21 @@ const AUTO_MIN_MINUTES = 60;
 const AUTO_MAX_MINUTES = 300;
 const IMAGE_BASE = process.env.IMAGE_BASE || config.imageBase || 'http://152.69.195.48/images';
 const MODE_LABEL = Object.freeze({ jacket: 'Guess the Jacket', song: 'Guess the Song', holomem: 'Guess the Holomem' });
+const PERSONAL_MODES = Object.freeze(Object.keys(HOLDO_GUESS.modeHigherTierMultipliers));
+const PERSONAL_VARIANT_LABEL = Object.freeze({
+  bw: 'Black & White Jacket',
+  '30px': '30px Jacket',
+});
 
 const activeRounds = new Map();
+// One personal round per user (other users in the channel are unaffected).
+const activePersonalRounds = new Map();
+const PERSONAL_SECONDS = 60;
+const PERSONAL_DAILY_SUMMONS = 2;
+const UNLIMITED_PERSONAL_USERS = new Set(HOLDO_GUESS.unlimitedUserIds.map(String));
+function hasUnlimitedPersonalGuesses(userId) {
+  return UNLIMITED_PERSONAL_USERS.has(String(userId));
+}
 let managerClient = null;
 let timeoutInterval = null;
 let autoTimer = null;
@@ -87,7 +102,7 @@ function modePrompt(mode) {
   return 'Guess the holomem from this cropped card art.';
 }
 
-async function buildRound(mode, kind, starterId = null) {
+async function buildRound(mode, kind, starterId = null, { variant = null } = {}) {
   if (!['jacket', 'song', 'holomem'].includes(mode)) throw new Error(`Unknown guess mode: ${mode}`);
   const data = await holo.getData();
   const base = {
@@ -122,14 +137,23 @@ async function buildRound(mode, kind, starterId = null) {
         if (mode === 'jacket') {
           if (!song.jacket) continue;
           const raw = await holo.fetchAsset(song.jacket);
-          const crop = await cropSquare(raw, { size: 250 });
+          // Only personal Jacket challenges may request visual variants.
+          const visual = kind === 'personal' ? HOLDO_GUESS.imageModes[variant] : null;
+          const cropSize = visual ? visual.cropSize : 250;
+          const cropped = await cropSquare(raw, {
+            size: cropSize,
+            grayscale: Boolean(visual?.grayscale),
+          });
+          const crop = visual?.displaySize
+            ? await upscaleNearest(cropped, visual.displaySize)
+            : cropped;
           return {
             ...base,
             answerId: String(song.id),
             answerName: String(song.title),
             revealUrl: holo.imageUrl(song.jacket),
             media: crop,
-            mediaName: 'jacket.png',
+            mediaName: variant === 'bw' ? 'jacket-bw.png' : variant === '30px' ? 'jacket-30px.png' : 'jacket.png',
             meta: { expertLevel: expertLevel(song) },
           };
         }
@@ -144,7 +168,7 @@ async function buildRound(mode, kind, starterId = null) {
         // Rewarded/random Song challenges cannot use hints or give up, so give
         // them a slightly more generous opening clip. Manual practice rounds
         // keep the original 1-second start and can reveal 3/5/8s with hints.
-        const initialClipSeconds = kind === 'auto' ? 2 : STAGE_SECONDS[1];
+        const initialClipSeconds = kind !== 'manual' ? 2 : STAGE_SECONDS[1];
         const audioClip = await clipMp3(audioFull, window, initialClipSeconds);
         return {
           ...base,
@@ -193,13 +217,17 @@ async function buildRound(mode, kind, starterId = null) {
 
 function challengePayload(round) {
   const manual = round.kind === 'manual';
-  const timeout = MODE_TIME_SECONDS[round.mode];
-  const description = manual
+  const personal = round.kind === 'personal';
+  const timeout = personal ? PERSONAL_SECONDS : MODE_TIME_SECONDS[round.mode];
+  const description = personal
+    ? `${modePrompt(round.mode)}\n\n**Only <@${round.starterId}> may answer.** You have **60 seconds** and unlimited guesses.\nWrong answers lower the maximum reward: **1 wrong:** no signed 5★; **2 wrong:** no 5★; **3+ wrong:** only 3★.\nUse \`-your guess\` to answer, \`-hint\` for a hint, \`-time\` for time left, or \`-end\` to forfeit.`
+    : manual
     ? `${modePrompt(round.mode)} You have \`${timeout}\` seconds.\n\n${controlLine()}\n-# You can give up after the normal give-up gate.`
     : `${modePrompt(round.mode)}\n\nUse \`-your guess\` to answer. **First correct answer wins a random HOLODORI card.**\n-# This reward challenge has no time limit.`;
 
+  const personalTitle = PERSONAL_VARIANT_LABEL[round.requestedMode] || modeTitle(round.mode);
   const embed = new EmbedBuilder()
-    .setTitle(manual ? modeTitle(round.mode) : `🎲 ${modeTitle(round.mode)} — Reward Challenge`)
+    .setTitle(personal ? `${personalTitle} — Personal Challenge` : manual ? modeTitle(round.mode) : `🎲 ${modeTitle(round.mode)} — Reward Challenge`)
     .setDescription(description)
     .setColor(manual ? 0x5ab3f4 : 0xf4c542)
     .setTimestamp();
@@ -237,6 +265,195 @@ async function sendManual(interaction, mode) {
     console.error('[guess] manual start failed:', err);
     await interaction.editReply({ content: `Couldn't start that round: ${err.message}`, embeds: [], files: [] });
     return { success: false, reason: 'BUILD_FAILED', error: err };
+  }
+}
+
+function jstDayKey(now = new Date()) {
+  return new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+async function startPersonalGuess(interaction, mode = 'random') {
+  const userId = String(interaction.user.id);
+  const unlimited = hasUnlimitedPersonalGuesses(userId);
+  if (!interaction.guildId || !interaction.channel?.isTextBased?.()) {
+    await interaction.reply({ content: 'Start personal guesses in a server text channel.', ephemeral: true });
+    return { success: false, reason: 'BAD_CHANNEL' };
+  }
+  if (activePersonalRounds.has(userId)) {
+    await interaction.reply({ content: 'Finish your existing personal guess first.', ephemeral: true });
+    return { success: false, reason: 'ALREADY_ACTIVE' };
+  }
+
+  await interaction.deferReply();
+  let dayJST = null;
+  let charged = false;
+  try {
+    const awarded = unlimited ? 0 : await getDailyRewardCount(userId);
+    if (!unlimited && awarded >= DAILY_REWARD_LIMIT) {
+      await interaction.editReply(`You already received ${DAILY_REWARD_LIMIT} Guess Challenge rewards today (JST).`);
+      return { success: false, reason: 'REWARD_CAP' };
+    }
+    const requestedMode = PERSONAL_MODES.includes(mode) ? mode : 'random';
+    // BW and 30px are jacket-based visual variations. They use the exact
+    // same song answer-matcher as normal Jacket challenges.
+    const variant = requestedMode === 'bw' || requestedMode === '30px' ? requestedMode : null;
+    const choice = variant ? 'jacket' : ['jacket', 'song', 'holomem'].includes(requestedMode)
+      ? requestedMode : randomChoice(['jacket', 'song', 'holomem']);
+    const round = await buildRound(choice, 'personal', userId, { variant });
+    // Store what the player actually selected. Random must keep 1.0x odds
+    // even when the drawn challenge happens to be Jacket.
+    round.requestedMode = requestedMode;
+    dayJST = jstDayKey();
+    let usage = null;
+    if (!unlimited) {
+      await HolodoriPersonalGuessDay.init();
+      await HolodoriPersonalGuessDay.updateOne(
+        { userId, dayJST }, { $setOnInsert: { userId, dayJST, summons: 0 } }, { upsert: true }
+      ).exec();
+      usage = await HolodoriPersonalGuessDay.findOneAndUpdate(
+        { userId, dayJST, summons: { $lt: PERSONAL_DAILY_SUMMONS } },
+        { $inc: { summons: 1 } }, { new: true }
+      ).lean().exec();
+      if (!usage) {
+        await interaction.editReply('You have already summoned both personal guesses today (resets at midnight JST).');
+        return { success: false, reason: 'DAILY_LIMIT' };
+      }
+      charged = true;
+    }
+    // Avoid two active sessions if another interaction started while assets loaded.
+    if (activePersonalRounds.has(userId)) {
+      if (charged) {
+        await HolodoriPersonalGuessDay.updateOne({ userId, dayJST }, { $inc: { summons: -1 } }).exec();
+        charged = false;
+      }
+      await interaction.editReply('You already have a personal guess active.');
+      return { success: false, reason: 'ALREADY_ACTIVE' };
+    }
+    round.channelId = String(interaction.channelId);
+    round.guildId = String(interaction.guildId);
+    round.startedAt = Date.now();
+    const msg = await interaction.editReply(challengePayload(round));
+    round.startedAt = Date.now();
+    round.messageId = msg?.id || null;
+    activePersonalRounds.set(userId, round);
+    console.log(`[guess] personal ${round.mode} challenge started for ${userId} in ${round.channelId} (${unlimited ? 'unlimited' : `${usage.summons}/${PERSONAL_DAILY_SUMMONS}`})`);
+    // Server console only: mirror the debug answer shown for automatic reward guesses.
+    console.log(`[guess-debug] ANSWER: ${round.answerName} (${round.answerId}) | mode=${round.mode} | channel=${round.channelId}${variant ? ` | selected=${variant}` : ''}`);
+    return { success: true, round, summons: usage?.summons ?? null };
+  } catch (err) {
+    console.error('[guess] personal summon failed:', err);
+    if (charged && dayJST) {
+      await HolodoriPersonalGuessDay.updateOne({ userId, dayJST }, { $inc: { summons: -1 } }).exec().catch(e => console.error('[guess] summon refund failed:', e));
+    }
+    await interaction.editReply({ content: 'Could not summon a personal guess. Your attempt was refunded if charged.', embeds: [], files: [] }).catch(() => {});
+    return { success: false, reason: 'FAILED', error: err };
+  }
+}
+
+async function completePersonalRound(round, channel, reason, winnerMessage = null) {
+  if (!round || activePersonalRounds.get(String(round.starterId)) !== round) return;
+  activePersonalRounds.delete(String(round.starterId));
+  round.resolving = true;
+  let reward = null;
+  let rewardError = null;
+  if (reason === 'correct') {
+    try {
+      // Respect the same HAL tarot no-reward state as automatic guesses.
+      const halDeath = (await halEvent.getEffect(round.starterId))?.number === 13;
+      if (!halDeath) {
+        const highTierMultiplier = HOLDO_GUESS.modeHigherTierMultipliers[round.requestedMode] ?? 1;
+        reward = pickHolodoriLoginReward(round.starterId, Math.random, { highTierMultiplier, personalWrongGuesses: round.personalWrongs || 0 });
+        await addHolodoriReward(round.starterId, reward);
+        await GuessChallenge.create({
+          challengeId: round.roundId, channelId: round.channelId,
+          guildId: round.guildId, messageId: round.messageId,
+          mode: round.mode, answerId: round.answerId, answerName: round.answerName,
+          revealUrl: round.revealUrl, active: false,
+          spawnedAt: new Date(round.startedAt), resolvedAt: new Date(),
+          winnerId: String(round.starterId),
+          reward: { rarity: reward.rarity, name: reward.name, signed: Boolean(reward.signed) },
+        });
+      }
+    } catch (err) {
+      rewardError = err;
+      console.error('[guess] personal reward failed:', err);
+    }
+  }
+  const titles = { correct: 'Correct!', attempts: 'Personal Guess Failed', timeout: 'Time Up', ended: 'Personal Guess Ended' };
+  const line = reward
+    ? `\n\nReward: **${reward.signed ? 'SIGNED ' : ''}${reward.rarity} ${reward.name}**`
+    : rewardError ? '\n\nReward could not be completed; an admin should check the logs.' : '';
+  const description = reason === 'correct'
+    ? `<@${round.starterId}> guessed **${round.answerName}** correctly!${line}`
+    : `The answer was **${round.answerName}**. No reward. The summon was used.`;
+  const embed = revealEmbed(round, {
+    title: titles[reason] || 'Personal Guess Ended', description,
+    color: reason === 'correct' ? 0x57f287 : 0xed4245, reward,
+  });
+  const responder = winnerMessage || channel;
+  const send = winnerMessage ? responder.reply.bind(responder) : responder?.send?.bind(responder);
+  if (send) await send(await optimizedInteractionPayload({ embeds: [embed], allowedMentions: { parse: [] } })).catch(() => {});
+}
+
+async function handlePersonalMessage(message, round, content) {
+  if (round.resolving) return;
+  const command = content.toLowerCase().replace(/\s+/g, '');
+  if (Date.now() >= round.startedAt + PERSONAL_SECONDS * 1000) {
+    await completePersonalRound(round, message.channel, 'timeout');
+    return;
+  }
+  if (command === 'time') {
+    const expires = Math.floor((round.startedAt + PERSONAL_SECONDS * 1000) / 1000);
+    await message.reply({ content: `Your personal guess ends <t:${expires}:R>.`, allowedMentions: { parse: [] } });
+    return;
+  }
+  if (command === 'hint') {
+    try {
+      const hint = await hintForRound(round);
+      // A song hint requires an audio conversion. The round might end while
+      // that is running; never send a hint after it has closed or timed out.
+      if (activePersonalRounds.get(String(round.starterId)) !== round || round.resolving) return;
+      if (Date.now() >= round.startedAt + PERSONAL_SECONDS * 1000) {
+        await completePersonalRound(round, message.channel, 'timeout');
+        return;
+      }
+      await message.reply({ ...hint, allowedMentions: { parse: [] } });
+    } catch (err) {
+      await message.reply({ content: `Couldn't generate the hint: ${err.message}`, allowedMentions: { parse: [] } }).catch(() => {});
+    }
+    return;
+  }
+  if (command === 'end') {
+    await completePersonalRound(round, message.channel, 'ended', message);
+    return;
+  }
+  round.resolving = true;
+  try {
+    const data = await holo.getData();
+    const collection = round.mode === 'holomem' ? data.holomems : data.songs;
+    const hit = round.mode === 'holomem'
+      ? bestMatch(content, collection || [], h => [h.name, h.shortName, h.id], 80)
+      : bestMatch(content, collection || [], s => [s.title, s.id], 80);
+    if (hit && String(hit.item.id) === String(round.answerId)) {
+      await completePersonalRound(round, message.channel, 'correct', message);
+      return;
+    }
+    round.personalWrongs = Number(round.personalWrongs || 0) + 1;
+    const wrongs = round.personalWrongs;
+    const limitNotice = wrongs === 1
+      ? 'Signed 5★ rewards are no longer possible.'
+      : wrongs === 2
+        ? 'All 5★ rewards are no longer possible.'
+        : 'Only 3★ rewards remain.';
+    await message.reply({
+      content: `Incorrect (**${wrongs}**). ${limitNotice} You can keep guessing until time runs out.`,
+      allowedMentions: { parse: [] },
+    }).catch(() => {});
+  } catch (err) {
+    console.error('[guess] personal answer failed:', err);
+    await message.reply({ content: 'Could not check that answer. Please try again.', allowedMentions: { parse: [] } }).catch(() => {});
+  } finally {
+    if (activePersonalRounds.get(String(round.starterId)) === round) round.resolving = false;
   }
 }
 
@@ -367,35 +584,25 @@ function scheduleNextAutomatic(client, { retryMs = null } = {}) {
 }
 
 async function addHolodoriReward(userId, reward) {
+  const id = String(userId);
   const now = new Date();
-  let user = await User.findOneAndUpdate(
-    { id: String(userId) },
-    { $setOnInsert: { id: String(userId) } },
-    { upsert: true, new: true }
+  await User.updateOne({ id }, { $setOnInsert: { id } }, { upsert: true }).exec();
+  const match = { name: String(reward.name), rarity: String(reward.rarity), variant: null };
+  // Positional update avoids fetching entire inventories for every guess reward.
+  const increment = () => User.updateOne(
+    { id, cards: { $elemMatch: match } },
+    { $inc: { 'cards.$.count': 1 }, $set: { 'cards.$.lastAcquiredAt': now } }
   ).exec();
-  const cards = Array.isArray(user.cards) ? user.cards : [];
-  const index = cards.findIndex(c =>
-    String(c.name) === String(reward.name) &&
-    String(c.rarity) === String(reward.rarity) &&
-    !c.variant
-  );
-  if (index >= 0) {
-    const set = {};
-    set[`cards.${index}.count`] = Number(cards[index].count || 0) + 1;
-    set[`cards.${index}.lastAcquiredAt`] = now;
-    await User.updateOne({ id: String(userId) }, { $set: set }).exec();
-  } else {
-    await User.updateOne(
-      { id: String(userId) },
-      { $push: { cards: {
-        name: String(reward.name),
-        rarity: String(reward.rarity),
-        variant: null,
-        count: 1,
-        firstAcquiredAt: now,
-        lastAcquiredAt: now,
-      } } }
-    ).exec();
+  const updated = await increment();
+  if (updated.matchedCount) return;
+  const added = await User.updateOne(
+    { id, cards: { $not: { $elemMatch: match } } },
+    { $push: { cards: { ...match, count: 1, locked: false, firstAcquiredAt: now, lastAcquiredAt: now } } }
+  ).exec();
+  // If another draw appended the same card concurrently, increment that stack.
+  if (!added.matchedCount) {
+    const retried = await increment();
+    if (!retried.matchedCount) throw new Error('Could not grant Holodori reward safely.');
   }
 }
 
@@ -605,7 +812,9 @@ async function endManualRound(round, channel, enderId, reason = 'ended') {
 }
 
 async function hintForRound(round) {
-  if (round.kind !== 'manual') return { content: 'Hints are disabled for rewarded random challenges.' };
+  // Personal challenges use the same staged hints as manual practice;
+  // automatic public reward challenges remain hint-free.
+  if (round.kind !== 'manual' && round.kind !== 'personal') return { content: 'Hints are disabled for rewarded random challenges.' };
   const now = Date.now();
   if (now - round.lastHintAt < HINT_COOLDOWN_MS) return { content: 'Please wait a moment before the next hint.' };
   round.lastHintAt = now;
@@ -714,7 +923,7 @@ async function getDailyRewardCount(userId, now = new Date()) {
 }
 
 async function getAutomaticGuessLock(round, userId) {
-  if (!round || round.kind !== 'auto') return null;
+  if (!round || round.kind !== 'auto' || hasUnlimitedPersonalGuesses(userId)) return null;
   const rewards = await getDailyRewardCount(userId);
   if (rewards < DAILY_REWARD_LIMIT) return null;
   const { end } = jstDayBounds();
@@ -785,6 +994,13 @@ async function buffGuess(message, { signed = false } = {}) {
 async function handleMessage(message) {
   if (!message || message.author?.bot || !message.content?.startsWith(GUESS_PREFIX)) return false;
   if (message.content.startsWith('-#')) return false;
+  const personal = activePersonalRounds.get(String(message.author.id));
+  if (personal && String(personal.channelId) === String(message.channel.id)) {
+    const text = message.content.slice(GUESS_PREFIX.length).trim();
+    if (!text) return true;
+    await handlePersonalMessage(message, personal, text);
+    return true;
+  }
   const round = activeRounds.get(String(message.channel.id));
   if (!round) return false;
   const content = message.content.slice(GUESS_PREFIX.length).trim();
@@ -839,6 +1055,36 @@ async function handleMessage(message) {
 }
 
 async function slashHint(interaction) {
+  // If the user summoned a personal round in this channel, hint that round
+  // rather than an unrelated regular Guess round running beside it.
+  const userId = String(interaction.user.id);
+  const personal = activePersonalRounds.get(userId);
+  if (personal && String(personal.channelId) === String(interaction.channelId)) {
+    if (personal.resolving) {
+      return interaction.reply({ content: 'Your personal guess is already finishing.', ephemeral: true });
+    }
+    if (Date.now() >= personal.startedAt + PERSONAL_SECONDS * 1000) {
+      await completePersonalRound(personal, interaction.channel, 'timeout');
+      return interaction.reply({ content: 'Your personal guess has ended.', ephemeral: true });
+    }
+    // Audio-hint generation can take longer than Discord's 3-second ACK window.
+    await interaction.deferReply({ ephemeral: true });
+    try {
+      const hint = await hintForRound(personal);
+      if (activePersonalRounds.get(userId) !== personal || personal.resolving ||
+          Date.now() >= personal.startedAt + PERSONAL_SECONDS * 1000) {
+        if (activePersonalRounds.get(userId) === personal && !personal.resolving) {
+          await completePersonalRound(personal, interaction.channel, 'timeout');
+        }
+        return interaction.editReply({ content: 'Your personal guess has ended.', embeds: [], files: [] });
+      }
+      return interaction.editReply({ ...hint, allowedMentions: { parse: [] } });
+    } catch (err) {
+      return interaction.editReply({ content: `Couldn't generate the hint: ${err.message}`, embeds: [], files: [] });
+    }
+  }
+
+  // Keep the existing manual and automatic Guess /guess hint behavior intact.
   const round = activeRounds.get(String(interaction.channelId));
   if (!round) return interaction.reply({ content: "There's no active round here.", ephemeral: true });
   try {
@@ -913,6 +1159,11 @@ async function restoreAutomaticRounds(client) {
 
 async function sweepTimeouts() {
   const now = Date.now();
+  for (const round of [...activePersonalRounds.values()]) {
+    if (round.resolving || now < round.startedAt + PERSONAL_SECONDS * 1000) continue;
+    const channel = await resolveTextChannel(managerClient, round.channelId);
+    await completePersonalRound(round, channel, 'timeout');
+  }
   for (const round of [...activeRounds.values()]) {
     if (round.kind !== 'manual') continue;
     const expires = round.startedAt + (MODE_TIME_SECONDS[round.mode] || 60) * 1000;
@@ -953,7 +1204,8 @@ async function clearAllGuesses(client) {
   autoTimer = null;
   nextAutoAt = null;
 
-  const rounds = [...activeRounds.values()];
+  const rounds = [...activeRounds.values(), ...activePersonalRounds.values()];
+  activePersonalRounds.clear();
   // Mark the round as ending before removing it from active state.
   for (const round of rounds) round.resolving = true;
   activeRounds.clear();
@@ -995,12 +1247,13 @@ function stopGuessManager() {
   autoTimer = null;
   nextAutoAt = null;
   started = false;
+  activePersonalRounds.clear();
   pendingAutomaticBuff = null;
 }
 
 function getStatus() {
   return {
-    activeRounds: [...activeRounds.values()].map(r => ({ channelId: r.channelId, kind: r.kind, mode: r.mode, answerName: r.answerName })),
+    activeRounds: [...activeRounds.values(), ...activePersonalRounds.values()].map(r => ({ channelId: r.channelId, kind: r.kind, mode: r.mode, answerName: r.answerName })),
     nextAutoAt,
   };
 }
@@ -1008,6 +1261,10 @@ function getStatus() {
 module.exports = {
   MODE_TIME_SECONDS,
   activeRounds,
+  activePersonalRounds,
+  startPersonalGuess,
+  hasUnlimitedPersonalGuesses,
+  jstDayKey,
   startGuessManager,
   stopGuessManager,
   sendManual,

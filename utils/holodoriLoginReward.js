@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const HOLODORI_COMBINE = require('../config/holodoriCombine');
 
 const HOLODORI_ROOT = path.join(process.cwd(), 'assets', 'images', 'HOLODORI');
 const HOLODORI_STAR_RARITIES = Object.freeze(['★★★', '★★★★', '★★★★★']);
@@ -119,6 +120,65 @@ function tiersForUser(userId) {
   }));
 }
 
+// Used only when a caller explicitly requests a personal Guess reward modifier.
+// Keeps the user's configured Holodori restrictions intact: no zero-weight
+// tier gains weight, and the total stays constant. No account flags are sent
+// to Discord.
+function scaleHigherTierWeights(tiers, multiplier = 1) {
+  const value = Number(multiplier);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError('highTierMultiplier must be a finite non-negative number.');
+  }
+  if (value === 1) return tiers;
+  const baseCommon = tiers.find(tier => tier.key === 'three_star');
+  if (!baseCommon) throw new Error('No 3-star tier to adjust.');
+  const higherTotal = tiers.filter(tier => tier.key !== 'three_star')
+    .reduce((sum, tier) => sum + tier.weight, 0);
+  // Higher odds must come entirely from the 3-star tier, never from other
+  // high rarities. An invalid config must not produce negative probabilities.
+  if (baseCommon.weight + higherTotal * (1 - value) < -1e-9) {
+    throw new RangeError('highTierMultiplier leaves a negative 3-star weight.');
+  }
+  let removed = 0;
+  const result = tiers.map(tier => {
+    if (tier.key === 'three_star') return { ...tier };
+    const weight = tier.weight * value;
+    removed += tier.weight - weight;
+    return { ...tier, weight };
+  });
+  const common = result.find(tier => tier.key === 'three_star');
+  if (!common) throw new Error('No 3-star tier to receive the redistributed weight.');
+  common.weight += removed;
+  return result;
+}
+
+// Personal Guess only: wrong answers progressively remove the highest
+// rewards while the player can keep answering until the 60-second timeout.
+// The removed weight goes to 3-star, not to other premium rarities. Apply this
+// AFTER the mode multiplier and account restrictions; zero-weight tiers stay 0.
+function applyPersonalWrongGuessPenalties(tiers, wrongGuesses = 0) {
+  const misses = Number(wrongGuesses);
+  if (!Number.isSafeInteger(misses) || misses < 0) {
+    throw new RangeError('personalWrongGuesses must be a non-negative integer.');
+  }
+  if (misses === 0) return tiers;
+  const excluded = misses >= 3
+    ? new Set(['four_star', 'five_star', 'signed'])
+    : misses >= 2
+      ? new Set(['five_star', 'signed'])
+      : new Set(['signed']);
+  let reallocated = 0;
+  const result = tiers.map(tier => {
+    if (!excluded.has(tier.key)) return { ...tier };
+    reallocated += tier.weight;
+    return { ...tier, weight: 0 };
+  });
+  const common = result.find(tier => tier.key === 'three_star');
+  if (!common) throw new Error('No 3-star tier to receive wrong-answer weights.');
+  common.weight += reallocated;
+  return result;
+}
+
 function weightedTierPick(rng = Math.random, tiers = TIERS) {
   const pool = Array.isArray(tiers) && tiers.length ? tiers : TIERS;
   const total = pool.reduce((sum, tier) => sum + tier.weight, 0);
@@ -130,6 +190,29 @@ function weightedTierPick(rng = Math.random, tiers = TIERS) {
   }
 
   return pool[pool.length - 1];
+}
+
+/**
+ * Independent combine odds: 10 three-star cards -> one four/five-star card.
+ * Reduced-profile accounts cannot win signed cards; fully blocked accounts
+ * also cannot bypass their existing 5-star ban via combining.
+ */
+function combineWeightsForUser(userId) {
+  const id = String(userId || '');
+  if (NO_HOLODORI_FIVE_STAR_USER_IDS.has(id)) return HOLODORI_COMBINE.no_five_star;
+  if (Object.prototype.hasOwnProperty.call(USER_TIER_WEIGHTS, id)) return HOLODORI_COMBINE.reduced;
+  return HOLODORI_COMBINE.regular;
+}
+
+function pickHolodoriCombineReward(userId, rng = Math.random) {
+  const weights = combineWeightsForUser(userId);
+  const tiers = TIERS.filter(t => t.key !== 'three_star').map(t => ({ ...t, weight: Number(weights[t.key] || 0) }));
+  const available = tiers.filter(t => t.weight > 0 && listTierFiles(t).length > 0);
+  if (!available.length) throw new Error('No eligible 4★/5★ Holodori artwork is installed.');
+  const tier = weightedTierPick(rng, available);
+  const files = listTierFiles(tier);
+  const file = files[Math.floor(rng() * files.length)];
+  return cardFromFile(file, tier);
 }
 
 function cardFromFile(file, tier, extra = {}) {
@@ -150,7 +233,10 @@ function pickHolodoriLoginReward(userIdOrRng = null, rng = Math.random, options 
     ? userIdOrRng
     : (typeof rng === 'function' ? rng : Math.random);
 
-  const userTiers = tiersForUser(userId);
+  const userTiers = applyPersonalWrongGuessPenalties(
+    scaleHigherTierWeights(tiersForUser(userId), options?.highTierMultiplier ?? 1),
+    options?.personalWrongGuesses ?? 0
+  );
   const permittedFiveStarTiers = userTiers.filter(tier =>
     (tier.key === 'five_star' || tier.key === 'signed') && tier.weight > 0
   );
@@ -353,6 +439,10 @@ module.exports = {
   normalizeMemberName,
   memberMatches,
   pickHolodoriLoginReward,
+  scaleHigherTierWeights,
+  applyPersonalWrongGuessPenalties,
+  pickHolodoriCombineReward,
+  combineWeightsForUser,
   hasMemberHolodoriLoginCards,
   pickMemberHolodoriLoginReward,
   hasSignedFiveStarHolodoriArtwork,

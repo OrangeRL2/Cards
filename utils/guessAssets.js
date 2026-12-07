@@ -29,6 +29,19 @@ async function cropSquare(buffer, { size = 250, grayscale = false } = {}) {
   return out.png().toBuffer();
 }
 
+// Show a very small crop at a visible Discord attachment size while
+// preserving its original pixel blocks (no smoothing / hidden detail).
+async function upscaleNearest(buffer, displaySize = 250) {
+  const requested = Number(displaySize);
+  if (!Number.isFinite(requested) || requested < 1 || requested > 2048) {
+    throw new RangeError('Invalid upscaled image size.');
+  }
+  const size = Math.floor(requested);
+  return sharp(buffer, { failOn: 'none' })
+    .resize(size, size, { fit: 'fill', kernel: sharp.kernel.nearest })
+    .png().toBuffer();
+}
+
 async function unsquishCard(buffer, aspect = 16 / 9) {
   const img = sharp(buffer, { failOn: 'none' });
   const meta = await img.metadata();
@@ -128,4 +141,4 @@ async function clipMp3(inputBuffer, startSeconds, durationSeconds) {
   }
 }
 
-module.exports = { hasFfmpeg, cropSquare, unsquishCard, clipMp3 };
+module.exports = { hasFfmpeg, cropSquare, upscaleNearest, unsquishCard, clipMp3 };
