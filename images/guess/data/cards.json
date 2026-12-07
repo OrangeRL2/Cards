@@ -912,6 +912,12 @@
     "image": "../cards/00037-5-uniq-0086-00.png"
   },
   {
+    "assetId": "00037-5-uniq-0124-00",
+    "member": "Koyori",
+    "rarity": 5,
+    "image": "../cards/00037-5-uniq-0124-00.png"
+  },
+  {
     "assetId": "04010-5-uniq-0049-00",
     "member": "Kronii",
     "rarity": 5,
@@ -940,6 +946,12 @@
     "member": "Lamy",
     "rarity": 5,
     "image": "../cards/00030-5-uniq-0089-00.png"
+  },
+  {
+    "assetId": "00030-5-uniq-0125-00",
+    "member": "Lamy",
+    "rarity": 5,
+    "image": "../cards/00030-5-uniq-0125-00.png"
   },
   {
     "assetId": "00036-5-uniq-0029-00",

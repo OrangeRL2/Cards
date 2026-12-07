@@ -2386,6 +2386,17 @@
     "audio": "../audio/m0409.mp3"
   },
   {
+    "id": "m0412",
+    "title": "Holy Hurry Merry Go Round!!",
+    "playingSeconds": 106,
+    "characterIds": [
+      "chr-00030",
+      "chr-00037"
+    ],
+    "jacket": "../jackets/m0412.png",
+    "audio": "../audio/m0412.mp3"
+  },
+  {
     "id": "m0413",
     "title": "BAKU LOVE CHEMISTRY",
     "playingSeconds": 125,
@@ -2443,6 +2454,16 @@
     "audio": "../audio/m0525.mp3"
   },
   {
+    "id": "m0526",
+    "title": "Muteki☆Honki da Survivor!",
+    "playingSeconds": 134,
+    "characterIds": [
+      "chr-00030"
+    ],
+    "jacket": "../jackets/m0526.png",
+    "audio": "../audio/m0526.mp3"
+  },
+  {
     "id": "m0527",
     "title": "Mekurumeku Rendezvous",
     "playingSeconds": 110,
@@ -2462,6 +2483,16 @@
     ],
     "jacket": "../jackets/m0528.png",
     "audio": "../audio/m0528.mp3"
+  },
+  {
+    "id": "m0530",
+    "title": "Girls seeks Q.E.D. (2025 ver.)",
+    "playingSeconds": 143,
+    "characterIds": [
+      "chr-00037"
+    ],
+    "jacket": "../jackets/m0530.png",
+    "audio": "../audio/m0530.mp3"
   },
   {
     "id": "m0548",
@@ -2512,5 +2543,15 @@
     ],
     "jacket": "../jackets/m0552.png",
     "audio": "../audio/m0552.mp3"
+  },
+  {
+    "id": "m0726",
+    "title": "HEADSHOT",
+    "playingSeconds": 112,
+    "characterIds": [
+      "chr-04012"
+    ],
+    "jacket": "../jackets/m0726.png",
+    "audio": "../audio/m0726.mp3"
   }
 ]

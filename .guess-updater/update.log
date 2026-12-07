@@ -9212,3 +9212,624 @@ cards.json: /usr/share/nginx/html/images/guess/data/cards.json
 [guess-controller] Local Guess manifests:
 -rw-r--r-- 1 nana0411 nana0411 29K Nov 26 12:39 /home/nana0411/4newCards/Cards/images/guess/data/cards.json
 -rw-r--r-- 1 nana0411 nana0411 51K Nov 26 12:39 /home/nana0411/4newCards/Cards/images/guess/data/songs.json
+
+============================================================
+[guess-controller] 2026-12-07T10:08:23+09:00
+============================================================
+[guess-controller] Refreshing own Holodori master...
+============================================================
+1. CHECKING LIVE MASTER
+============================================================
+Fetching Master/Get...
+[master] app version 1.3.1 (HolodoriDB Global metadata)
+Master version: e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+Master packs: 394
+Downloading Card (225280 bytes)
+Downloading LangCard_Eng (49152 bytes)
+
+========================================================================
+UPDATE COMPLETE
+========================================================================
+Cards: 215
+Lang rows: 215
+Missing names: 0
+Snapshot: snapshots/e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54.json
+Latest: latest.json
+
+=== DIFF ===
+Added: 2
+Removed: 0
+Changed: 0
+ + card-00030-5-uniq-0125-00 | Midnight Thrills & Tipsy Smiles
+ + card-00037-5-uniq-0124-00 | Crafty Prof's Spellbinding Party
+
+============================================================
+2. SYNCING NEW CARDS TO ASSET WATCHER
+============================================================
+QUEUED: card-00030-5-uniq-0125-00 | Midnight Thrills & Tipsy Smiles
+QUEUED: card-00037-5-uniq-0124-00 | Crafty Prof's Spellbinding Party
+
+New pending cards: 2
+Total tracked cards: 34
+Updated: /home/nana0411/holodori-own/pending_cards.json
+
+============================================================
+3. CHECKING PENDING ASSETS
+============================================================
+Pending cards: 2
+ - 00030-5-uniq-0125-00 | Midnight Thrills & Tipsy Smiles
+ - 00037-5-uniq-0124-00 | Crafty Prof's Spellbinding Party
+
+Filter: 00030.*0125|00037.*0124
+
+[catalog] appver: using 1.3.1
+[catalog] app version 1.3.1
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 52 files to /home/nana0411/holodori-own/pending-card-assets
+
+  0%|          | 0/52 [00:00<?, ?file/s]
+  2%|▏         | 1/52 [00:00<00:17,  3.00file/s]
+ 13%|█▎        | 7/52 [00:00<00:02, 19.15file/s]
+ 21%|██        | 11/52 [00:00<00:01, 24.59file/s]
+ 29%|██▉       | 15/52 [00:00<00:01, 23.49file/s]
+ 40%|████      | 21/52 [00:00<00:01, 25.38file/s]
+ 46%|████▌     | 24/52 [00:01<00:01, 22.54file/s]
+ 65%|██████▌   | 34/52 [00:01<00:00, 37.80file/s]
+100%|██████████| 52/52 [00:01<00:00, 38.72file/s]
+
+=== STATUS ===
+
+FOUND: 00030-5-uniq-0125-00 | Midnight Thrills & Tipsy Smiles
+revision: 124
+files: 26
+  pending-card-assets/assetbundles/img_card_full_00030-5-uniq-0125-00
+  pending-card-assets/assetbundles/img_card_live_thumb_00030-5-uniq-0125-00
+  pending-card-assets/assetbundles/img_card_thin_00030-5-uniq-0125-00
+  pending-card-assets/assetbundles/img_card_thumb_00030-5-uniq-0125-00
+  pending-card-assets/assetbundles/img_card_vert_00030-5-uniq-0125-00
+  pending-card-assets/assetbundles/img_cos_2d_thumb_00030-uniq-0125-00
+  pending-card-assets/assetbundles/img_cos_sd_thumb_00030-uniq-0125-00
+  pending-card-assets/assetbundles/live2d_mdl_00030-uniq-0125-00
+  pending-card-assets/assetbundles/mdl_chr_drs_00030-uniq-0125-00_body
+  pending-card-assets/assetbundles/mdl_chr_drs_00030-uniq-0125-00_hair
+  pending-card-assets/resources/mov_card_full_0_00030-5-uniq-0125-00.usm
+  pending-card-assets/resources/mov_card_full_1_00030-5-uniq-0125-00.usm
+  pending-card-assets/resources/mov_card_sign_00030-5-uniq-0125-00.usm
+  pending-card-assets/resources/vo_card_cmn_00030_00030-5-uniq-0125-00_potential-001.acb
+  pending-card-assets/resources/vo_card_cmn_00030_00030-5-uniq-0125-00_potential-002.acb
+  pending-card-assets/resources/vo_card_cmn_00030_00030-5-uniq-0125-00_potential-003.acb
+  pending-card-assets/resources/vo_card_cmn_00030_00030-5-uniq-0125-00_potential-004.acb
+  pending-card-assets/resources/vo_card_cmn_00030_00030-5-uniq-0125-00_potential-005.acb
+  pending-card-assets/resources/vo_card_cmn_00030_00030-5-uniq-0125-00_situation.acb
+  pending-card-assets/resources/vo_live_cmn_card_00030_00030-5-uniq-0125-00_skill-card.acb
+
+FOUND: 00037-5-uniq-0124-00 | Crafty Prof's Spellbinding Party
+revision: 124
+files: 26
+  pending-card-assets/assetbundles/img_card_full_00037-5-uniq-0124-00
+  pending-card-assets/assetbundles/img_card_live_thumb_00037-5-uniq-0124-00
+  pending-card-assets/assetbundles/img_card_thin_00037-5-uniq-0124-00
+  pending-card-assets/assetbundles/img_card_thumb_00037-5-uniq-0124-00
+  pending-card-assets/assetbundles/img_card_vert_00037-5-uniq-0124-00
+  pending-card-assets/assetbundles/img_cos_2d_thumb_00037-uniq-0124-00
+  pending-card-assets/assetbundles/img_cos_sd_thumb_00037-uniq-0124-00
+  pending-card-assets/assetbundles/live2d_mdl_00037-uniq-0124-00
+  pending-card-assets/assetbundles/mdl_chr_drs_00037-uniq-0124-00_body
+  pending-card-assets/assetbundles/mdl_chr_drs_00037-uniq-0124-00_hair
+  pending-card-assets/resources/mov_card_full_0_00037-5-uniq-0124-00.usm
+  pending-card-assets/resources/mov_card_full_1_00037-5-uniq-0124-00.usm
+  pending-card-assets/resources/mov_card_sign_00037-5-uniq-0124-00.usm
+  pending-card-assets/resources/vo_card_cmn_00037_00037-5-uniq-0124-00_potential-001.acb
+  pending-card-assets/resources/vo_card_cmn_00037_00037-5-uniq-0124-00_potential-002.acb
+  pending-card-assets/resources/vo_card_cmn_00037_00037-5-uniq-0124-00_potential-003.acb
+  pending-card-assets/resources/vo_card_cmn_00037_00037-5-uniq-0124-00_potential-004.acb
+  pending-card-assets/resources/vo_card_cmn_00037_00037-5-uniq-0124-00_potential-005.acb
+  pending-card-assets/resources/vo_card_cmn_00037_00037-5-uniq-0124-00_situation.acb
+  pending-card-assets/resources/vo_live_cmn_card_00037_00037-5-uniq-0124-00_skill-card.acb
+
+============================================================
+Catalog revision: 124
+Newly available: 2
+Still waiting: 0
+Updated: /home/nana0411/holodori-own/pending_cards.json
+[guess-controller] Master before: 7c4ab23b96e2c1dd01ae6d5ac5842d19f6e5ca23cfa25ba7fb361be681b40580
+[guess-controller] Master after : e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+[guess-controller] Refreshing Holodori asset catalog...
+[catalog] appver: using 1.3.1
+[catalog] app version 1.3.1
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /tmp/holodori-catalog-refresh
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+[guess-controller] Changes: MASTER=1 CATALOG=1 FORCE=0
+[guess-controller] Updating/organizing local Holodori cards from own master...
+Holodori card update check started
+Live master source: /home/nana0411/holodori-own/master-client/latest.json
+$ git pull --ff-only
+Already up to date.
+Master version: e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+Asset tools changed: False
+New or missing card records detected: 2
+  00030-5-uniq-0125-00
+  00037-5-uniq-0124-00
+$ holodori download /home/nana0411/testholo/all-cards-raw --filter ^img_card_full_ --no-overwrite --catalog /home/nana0411/4newCards/Cards/.guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 2 files to /home/nana0411/testholo/all-cards-raw
+  0%|          | 0/2 [00:00<?, ?file/s] 50%|█████     | 1/2 [00:00<00:00,  4.36file/s]100%|██████████| 2/2 [00:00<00:00,  8.30file/s]
+$ holodori download /home/nana0411/testholo/card-signatures-raw --filter ^mov_card_sign_ --workers 1 --no-overwrite --catalog /home/nana0411/4newCards/Cards/.guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 2 files to /home/nana0411/testholo/card-signatures-raw
+  0%|          | 0/2 [00:00<?, ?file/s] 50%|█████     | 1/2 [00:00<00:00,  3.16file/s]100%|██████████| 2/2 [00:00<00:00,  5.06file/s]100%|██████████| 2/2 [00:00<00:00,  4.64file/s]
+$ holodori extract /home/nana0411/testholo/card-signatures-raw/resources /home/nana0411/testholo/card-signatures-extracted
+[extract] mov_card_sign_00001-5-uniq-0000-00.usm -> 2 files
+[extract] mov_card_sign_00002-5-uniq-0001-00.usm -> 2 files
+[extract] mov_card_sign_00002-5-uniq-0104-00.usm -> 2 files
+[extract] mov_card_sign_00004-5-uniq-0005-00.usm -> 2 files
+[extract] mov_card_sign_00004-5-uniq-0081-00.usm -> 2 files
+[extract] mov_card_sign_00005-5-uniq-0006-00.usm -> 2 files
+[extract] mov_card_sign_00006-5-uniq-0007-00.usm -> 2 files
+[extract] mov_card_sign_00006-5-uniq-0074-00.usm -> 2 files
+[extract] mov_card_sign_00007-5-uniq-0008-00.usm -> 2 files
+[extract] mov_card_sign_00007-5-uniq-0096-00.usm -> 2 files
+[extract] mov_card_sign_00010-5-uniq-0010-00.usm -> 2 files
+[extract] mov_card_sign_00010-5-uniq-0069-00.usm -> 2 files
+[extract] mov_card_sign_00011-5-uniq-0011-00.usm -> 2 files
+[extract] mov_card_sign_00012-5-uniq-0012-00.usm -> 2 files
+[extract] mov_card_sign_00012-5-uniq-0062-00.usm -> 2 files
+[extract] mov_card_sign_00013-5-uniq-0002-00.usm -> 2 files
+[extract] mov_card_sign_00014-5-uniq-0013-00.usm -> 2 files
+[extract] mov_card_sign_00014-5-uniq-0075-00.usm -> 2 files
+[extract] mov_card_sign_00015-5-uniq-0003-00.usm -> 2 files
+[extract] mov_card_sign_00015-5-uniq-0067-00.usm -> 2 files
+[extract] mov_card_sign_00015-5-uniq-0120-00.usm -> 2 files
+[extract] mov_card_sign_00016-5-uniq-0014-00.usm -> 2 files
+[extract] mov_card_sign_00016-5-uniq-0076-00.usm -> 2 files
+[extract] mov_card_sign_00017-5-uniq-0015-00.usm -> 2 files
+[extract] mov_card_sign_00017-5-uniq-0077-00.usm -> 2 files
+[extract] mov_card_sign_00018-5-uniq-0004-00.usm -> 2 files
+[extract] mov_card_sign_00018-5-uniq-0068-00.usm -> 2 files
+[extract] mov_card_sign_00019-5-uniq-0016-00.usm -> 2 files
+[extract] mov_card_sign_00019-5-uniq-0108-00.usm -> 2 files
+[extract] mov_card_sign_00021-5-uniq-0017-00.usm -> 2 files
+[extract] mov_card_sign_00021-5-uniq-0064-00.usm -> 2 files
+[extract] mov_card_sign_00022-5-uniq-0018-00.usm -> 2 files
+[extract] mov_card_sign_00022-5-uniq-0063-00.usm -> 2 files
+[extract] mov_card_sign_00023-5-uniq-0019-00.usm -> 2 files
+[extract] mov_card_sign_00023-5-uniq-0085-00.usm -> 2 files
+[extract] mov_card_sign_00026-5-uniq-0021-00.usm -> 2 files
+[extract] mov_card_sign_00026-5-uniq-0065-00.usm -> 2 files
+[extract] mov_card_sign_00027-5-uniq-0022-00.usm -> 2 files
+[extract] mov_card_sign_00027-5-uniq-0092-00.usm -> 2 files
+[extract] mov_card_sign_00028-5-uniq-0023-00.usm -> 2 files
+[extract] mov_card_sign_00028-5-uniq-0070-00.usm -> 2 files
+[extract] mov_card_sign_00028-5-uniq-0121-00.usm -> 2 files
+[extract] mov_card_sign_00030-5-uniq-0024-00.usm -> 2 files
+[extract] mov_card_sign_00030-5-uniq-0089-00.usm -> 2 files
+[extract] mov_card_sign_00030-5-uniq-0125-00.usm -> 2 files
+[extract] mov_card_sign_00031-5-uniq-0025-00.usm -> 2 files
+[extract] mov_card_sign_00031-5-uniq-0105-00.usm -> 2 files
+[extract] mov_card_sign_00032-5-uniq-0026-00.usm -> 2 files
+[extract] mov_card_sign_00032-5-uniq-0093-00.usm -> 2 files
+[extract] mov_card_sign_00034-5-uniq-0027-00.usm -> 2 files
+[extract] mov_card_sign_00034-5-uniq-0090-00.usm -> 2 files
+[extract] mov_card_sign_00035-5-uniq-0028-00.usm -> 2 files
+[extract] mov_card_sign_00035-5-uniq-0082-00.usm -> 2 files
+[extract] mov_card_sign_00036-5-uniq-0029-00.usm -> 2 files
+[extract] mov_card_sign_00036-5-uniq-0078-00.usm -> 2 files
+[extract] mov_card_sign_00037-5-uniq-0030-00.usm -> 2 files
+[extract] mov_card_sign_00037-5-uniq-0086-00.usm -> 2 files
+[extract] mov_card_sign_00037-5-uniq-0124-00.usm -> 2 files
+[extract] mov_card_sign_00039-5-uniq-0032-00.usm -> 2 files
+[extract] mov_card_sign_03001-5-uniq-0033-00.usm -> 2 files
+[extract] mov_card_sign_03001-5-uniq-0114-00.usm -> 2 files
+[extract] mov_card_sign_03002-5-uniq-0034-00.usm -> 2 files
+[extract] mov_card_sign_03002-5-uniq-0113-00.usm -> 2 files
+[extract] mov_card_sign_03003-5-uniq-0035-00.usm -> 2 files
+[extract] mov_card_sign_03003-5-uniq-0115-00.usm -> 2 files
+[extract] mov_card_sign_03004-5-uniq-0036-00.usm -> 2 files
+[extract] mov_card_sign_03004-5-uniq-0073-00.usm -> 2 files
+[extract] mov_card_sign_03005-5-uniq-0037-00.usm -> 2 files
+[extract] mov_card_sign_03005-5-uniq-0084-00.usm -> 2 files
+[extract] mov_card_sign_03006-5-uniq-0038-00.usm -> 2 files
+[extract] mov_card_sign_03006-5-uniq-0107-00.usm -> 2 files
+[extract] mov_card_sign_03007-5-uniq-0039-00.usm -> 2 files
+[extract] mov_card_sign_03007-5-uniq-0100-00.usm -> 2 files
+[extract] mov_card_sign_03008-5-uniq-0040-00.usm -> 2 files
+[extract] mov_card_sign_03008-5-uniq-0095-00.usm -> 2 files
+[extract] mov_card_sign_03009-5-uniq-0041-00.usm -> 2 files
+[extract] mov_card_sign_03009-5-uniq-0088-00.usm -> 2 files
+[extract] mov_card_sign_04001-5-uniq-0042-00.usm -> 2 files
+[extract] mov_card_sign_04001-5-uniq-0071-00.usm -> 2 files
+[extract] mov_card_sign_04002-5-uniq-0043-00.usm -> 2 files
+[extract] mov_card_sign_04003-5-uniq-0044-00.usm -> 2 files
+[extract] mov_card_sign_04003-5-uniq-0072-00.usm -> 2 files
+[extract] mov_card_sign_04003-5-uniq-0122-00.usm -> 2 files
+[extract] mov_card_sign_04007-5-uniq-0047-00.usm -> 2 files
+[extract] mov_card_sign_04007-5-uniq-0106-00.usm -> 2 files
+[extract] mov_card_sign_04010-5-uniq-0049-00.usm -> 2 files
+[extract] mov_card_sign_04012-5-uniq-0051-00.usm -> 2 files
+[extract] mov_card_sign_04012-5-uniq-0087-00.usm -> 2 files
+[extract] mov_card_sign_04013-5-uniq-0052-00.usm -> 2 files
+[extract] mov_card_sign_04013-5-uniq-0083-00.usm -> 2 files
+[extract] mov_card_sign_04013-5-uniq-0123-00.usm -> 2 files
+[extract] mov_card_sign_04014-5-uniq-0053-00.usm -> 2 files
+[extract] mov_card_sign_04014-5-uniq-0094-00.usm -> 2 files
+[extract] mov_card_sign_04015-5-uniq-0054-00.usm -> 2 files
+[extract] mov_card_sign_04015-5-uniq-0099-00.usm -> 2 files
+[extract] mov_card_sign_04016-5-uniq-0055-00.usm -> 2 files
+[extract] mov_card_sign_04016-5-uniq-0079-00.usm -> 2 files
+[extract] mov_card_sign_04017-5-uniq-0056-00.usm -> 2 files
+[extract] mov_card_sign_04017-5-uniq-0080-00.usm -> 2 files
+[extract] mov_card_sign_06002-5-uniq-0058-00.usm -> 2 files
+[extract] mov_card_sign_06002-5-uniq-0066-00.usm -> 2 files
+[extract] mov_card_sign_06003-5-uniq-0059-00.usm -> 2 files
+[extract] mov_card_sign_06003-5-uniq-0091-00.usm -> 2 files
+[extract] mov_card_sign_06004-5-uniq-0060-00.usm -> 2 files
+[extract] mov_card_sign_06004-5-uniq-0098-00.usm -> 2 files
+[extract] mov_card_sign_06005-5-uniq-0061-00.usm -> 2 files
+[extract] mov_card_sign_06005-5-uniq-0097-00.usm -> 2 files
+Card bundles found: 215
+/home/nana0411/holodori-own/holodori-asset-tools/.venv/lib/python3.12/site-packages/UnityPy/files/BundleFile.py:533: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  version_str = config.get_fallback_version()
+/home/nana0411/holodori-own/holodori-asset-tools/.venv/lib/python3.12/site-packages/UnityPy/files/SerializedFile.py:360: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  string_version = config.get_fallback_version()
+Card [91/215]: img_card_full_00030-5-uniq-0125-00_7157833869631630608.png
+/home/nana0411/holodori-own/holodori-asset-tools/.venv/lib/python3.12/site-packages/UnityPy/files/BundleFile.py:533: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  version_str = config.get_fallback_version()
+/home/nana0411/holodori-own/holodori-asset-tools/.venv/lib/python3.12/site-packages/UnityPy/files/SerializedFile.py:360: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  string_version = config.get_fallback_version()
+Card [116/215]: img_card_full_00037-5-uniq-0124-00_1919886192749375844.png
+New corrected cards: 2; card failures: 0
+$ ffmpeg -loglevel error -f h264 -i /home/nana0411/testholo/card-signatures-extracted/mov_card_sign_00030-5-uniq-0125-00/sfv_ch0 /tmp/tmp1oymg244/color/%06d.png
+$ ffmpeg -loglevel error -f mpegvideo -i /home/nana0411/testholo/card-signatures-extracted/mov_card_sign_00030-5-uniq-0125-00/alp_ch0 /tmp/tmp1oymg244/alpha/%06d.png
+Signature layer: mov_card_sign_00030-5-uniq-0125-00.png
+$ ffmpeg -loglevel error -f h264 -i /home/nana0411/testholo/card-signatures-extracted/mov_card_sign_00037-5-uniq-0124-00/sfv_ch0 /tmp/tmpn9w7gg27/color/%06d.png
+$ ffmpeg -loglevel error -f mpegvideo -i /home/nana0411/testholo/card-signatures-extracted/mov_card_sign_00037-5-uniq-0124-00/alp_ch0 /tmp/tmpn9w7gg27/alpha/%06d.png
+Signature layer: mov_card_sign_00037-5-uniq-0124-00.png
+New signature layers: 2
+Signed card: img_card_full_00030-5-uniq-0125-00_signed.png
+Signed card: img_card_full_00037-5-uniq-0124-00_signed.png
+New or refreshed signed cards: 2
+Organized images copied: 322; missing unsigned: 0
+Card update complete
+Open: /home/nana0411/testholo/organized-card-images
+[guess-controller] Syncing ★★★ / ★★★★ / ★★★★★ into local bot...
+[guess-controller] Ensuring remote HOLODORI directories exist...
+[guess-controller] Syncing HOLODORI card folders to OPC...
+[guess-controller] Sending fresh catalog to OPC...
+[guess-controller] Sending fresh master data to OPC...
+[guess-controller] Running OPC Guess updater...
+From https://github.com/HolodoriDB/holodori-db-eng-diff
+   05a4a0d..093267b  main       -> origin/main
+[guess-update] DB changed: 05a4a0d51bcc8e5f71f9a529c9f4b27e1c06f4e6 -> 093267bbb6ef6240c2f5a4c72ec453f54df57e62
+Updating 05a4a0d..093267b
+Fast-forward
+ Card.json                                    |    90 +
+ CharacterLiveDialogueVoice.json              |    72 +
+ CharacterVoice.json                          |   446 +
+ Condition.json                               |   267 +-
+ Costume.json                                 |    30 +
+ Emblem.json                                  |   260 +
+ ExchangeBooth.json                           |    12 +
+ ExchangeBoothFixedItem.json                  |   230 +
+ ExchangeBoothGroup.json                      |    12 +
+ Gacha.json                                   |     6 +
+ GachaButton.json                             |    22 +
+ GachaPoint.json                              |    10 +
+ Item.json                                    |    20 +
+ LangCard_Eng.json                            |    14 +
+ LangCharacterVoice_Eng.json                  |   390 +
+ LangClientCommon_Eng.json                    |     2 +-
+ LangCondition_Eng.json                       |    25 +-
+ LangCostume_Eng.json                         |    14 +
+ LangEmblem_Eng.json                          |   182 +
+ LangGachaPoint_Eng.json                      |     7 +
+ LangGeneratedLiveActiveSkillEffect_Eng.json  |    14 +
+ LangGeneratedLiveActiveSkillLevel_Eng.json   |    28 +
+ LangGeneratedLiveLeaderSkill_Eng.json        |    14 +
+ LangGeneratedLivePassiveSkillEffect_Eng.json |    35 +
+ LangGeneratedLivePassiveSkillLevel_Eng.json  |    28 +
+ LangGeneratedLiveSkillTrigger_Eng.json       |    32 +-
+ LangGeneratedLiveSpecialSkillLevel_Eng.json  |    28 +
+ LangItem_Eng.json                            |    14 +
+ LangLiveDialogueVoice_Eng.json               |    42 +
+ LangMusicMv_Eng.json                         |    30 +
+ LangMusic_Eng.json                           |   420 +
+ LangPoster_Eng.json                          |     7 +
+ LangResourceObtainmentRoute_Eng.json         |     7 +
+ LangSdCostume_Eng.json                       |    14 +
+ LiveActiveSkill.json                         |    12 +
+ LiveActiveSkillEffect.json                   |    22 +
+ LiveActiveSkillLevel.json                    |    60 +
+ LiveDialogueVoice.json                       |    70 +
+ LiveDialogueVoiceCharacter.json              | 13494 +++++++++++++------------
+ LiveLeaderSkill.json                         |    20 +
+ LivePassiveSkill.json                        |    12 +
+ LivePassiveSkillEffect.json                  |    60 +
+ LivePassiveSkillLevel.json                   |    44 +
+ LiveSkillEffectFilterCategory.json           |    25 +-
+ LiveSpecialCardDialogue.json                 |    36 +
+ LiveSpecialCostumeDialogue.json              |    36 +
+ LiveSpecialSkill.json                        |    12 +
+ LiveSpecialSkillLevel.json                   |    46 +
+ Mission.json                                 |   421 +-
+ MissionGroup.json                            |     7 +
+ MissionProgress.json                         |   971 ++
+ Music.json                                   |   479 +-
+ MusicDifficulty.json                         |   240 +
+ MusicDifficultyChart.json                    |   264 +
+ MusicMv.json                                 |   145 +
+ MusicStartupNotification.json                |    66 +
+ Poster.json                                  |     9 +
+ PosterCollectEffect.json                     |   840 ++
+ ResourceObtainmentRoute.json                 |     9 +
+ SdCostume.json                               |    30 +
+ StartupNotification.json                     |    12 +
+ version.txt                                  |     2 +-
+ 62 files changed, 13253 insertions(+), 7015 deletions(-)
+=== GUESS FULL UPDATE ===
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/jackets --filter ^img_music_jacket_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 6 files to /home/opc/guess-updater/work/_raw/jackets
+  0%|          | 0/6 [00:00<?, ?file/s][httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/PXRjPt "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/KRUWIt "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/w37sX5 "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/tMHBBU "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/l2c98S "HTTP/2 200 OK"
+ 17%|█▋        | 1/6 [00:00<00:01,  2.68file/s][httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/bG3zu9 "HTTP/2 200 OK"
+ 33%|███▎      | 2/6 [00:00<00:01,  2.95file/s] 50%|█████     | 3/6 [00:00<00:00,  3.19file/s] 67%|██████▋   | 4/6 [00:01<00:00,  3.39file/s]100%|██████████| 6/6 [00:01<00:00,  5.30file/s]100%|██████████| 6/6 [00:01<00:00,  4.20file/s]
+/home/opc/guess-updater/.venv/lib64/python3.12/site-packages/UnityPy/files/BundleFile.py:533: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  version_str = config.get_fallback_version()
+/home/opc/guess-updater/.venv/lib64/python3.12/site-packages/UnityPy/files/SerializedFile.py:360: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  string_version = config.get_fallback_version()
+/home/opc/guess-updater/.venv/lib64/python3.12/site-packages/UnityPy/files/BundleFile.py:533: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  version_str = config.get_fallback_version()
+/home/opc/guess-updater/.venv/lib64/python3.12/site-packages/UnityPy/files/SerializedFile.py:360: UnityVersionFallbackWarning: No valid Unity version found, defaulting to UnityPy.config.FALLBACK_UNITY_VERSION (6000.3.15f1)
+  string_version = config.get_fallback_version()
+jacket NEW m0410.png
+jacket NEW m0411.png
+jacket NEW m0412.png
+jacket NEW m0526.png
+jacket NEW m0530.png
+jacket NEW m0726.png
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/audio --filter ^music_short_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 12 files to /home/opc/guess-updater/work/_raw/audio
+  0%|          | 0/12 [00:00<?, ?file/s][httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/K1kIhf "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/vX2DDa "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/E1liWB "HTTP/2 200 OK"
+ 17%|█▋        | 2/12 [00:00<00:00, 16.07file/s][httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/oIqlsS "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/Zj50by "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/Sx51nf "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/aAPJaT "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/4egUT9 "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/0HkUc0 "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/gJJPYB "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/6vebTf "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/XKmycB "HTTP/2 200 OK"
+ 58%|█████▊    | 7/12 [00:02<00:02,  2.21file/s] 67%|██████▋   | 8/12 [00:03<00:01,  2.24file/s] 75%|███████▌  | 9/12 [00:03<00:01,  2.49file/s] 92%|█████████▏| 11/12 [00:04<00:00,  2.61file/s]100%|██████████| 12/12 [00:04<00:00,  2.80file/s]
+ACB: bank has no subsongs (ignore)
+failed opening /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0410.acb
+decoding /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0410.awb
+sample rate: 48000 Hz
+channels: 2
+channel mask: 0x3 / FL FR
+stream total samples: 6390282 (2:13.131 seconds)
+encoding: CRI HCA
+layout: flat
+metadata from: CRI HCA header
+bitrate: 255 kbps
+stream name: music_short_m0410
+sample type: float
+play duration: 6390282 samples (2:13.131 seconds)
+$ /usr/bin/ffmpeg -y -loglevel error -i /home/opc/guess-updater/work/wav/m0410.wav -vn -c:a libmp3lame -b:a 96k /usr/share/nginx/html/images/guess/audio/m0410.mp3
+ACB: bank has no subsongs (ignore)
+failed opening /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0411.acb
+decoding /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0411.awb
+sample rate: 48000 Hz
+channels: 2
+channel mask: 0x3 / FL FR
+stream total samples: 6947545 (2:24.741 seconds)
+encoding: CRI HCA
+layout: flat
+metadata from: CRI HCA header
+bitrate: 255 kbps
+stream name: music_short_m0411
+sample type: float
+play duration: 6947545 samples (2:24.741 seconds)
+audio NEW m0410.mp3
+$ /usr/bin/ffmpeg -y -loglevel error -i /home/opc/guess-updater/work/wav/m0411.wav -vn -c:a libmp3lame -b:a 96k /usr/share/nginx/html/images/guess/audio/m0411.mp3
+ACB: bank has no subsongs (ignore)
+failed opening /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0412.acb
+decoding /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0412.awb
+sample rate: 48000 Hz
+channels: 2
+channel mask: 0x3 / FL FR
+stream total samples: 5123721 (1:46.744 seconds)
+encoding: CRI HCA
+layout: flat
+metadata from: CRI HCA header
+bitrate: 255 kbps
+stream name: music_short_m0412
+sample type: float
+play duration: 5123721 samples (1:46.744 seconds)
+audio NEW m0411.mp3
+$ /usr/bin/ffmpeg -y -loglevel error -i /home/opc/guess-updater/work/wav/m0412.wav -vn -c:a libmp3lame -b:a 96k /usr/share/nginx/html/images/guess/audio/m0412.mp3
+ACB: bank has no subsongs (ignore)
+failed opening /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0526.acb
+decoding /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0526.awb
+sample rate: 48000 Hz
+channels: 2
+channel mask: 0x3 / FL FR
+stream total samples: 6444973 (2:14.270 seconds)
+encoding: CRI HCA
+layout: flat
+metadata from: CRI HCA header
+bitrate: 255 kbps
+stream name: music_short_m0526
+sample type: float
+play duration: 6444973 samples (2:14.270 seconds)
+audio NEW m0412.mp3
+$ /usr/bin/ffmpeg -y -loglevel error -i /home/opc/guess-updater/work/wav/m0526.wav -vn -c:a libmp3lame -b:a 96k /usr/share/nginx/html/images/guess/audio/m0526.mp3
+ACB: bank has no subsongs (ignore)
+failed opening /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0530.acb
+decoding /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0530.awb
+sample rate: 48000 Hz
+channels: 2
+channel mask: 0x3 / FL FR
+stream total samples: 6884278 (2:23.422 seconds)
+encoding: CRI HCA
+layout: flat
+metadata from: CRI HCA header
+bitrate: 255 kbps
+stream name: music_short_m0530
+sample type: float
+play duration: 6884278 samples (2:23.422 seconds)
+audio NEW m0526.mp3
+$ /usr/bin/ffmpeg -y -loglevel error -i /home/opc/guess-updater/work/wav/m0530.wav -vn -c:a libmp3lame -b:a 96k /usr/share/nginx/html/images/guess/audio/m0530.mp3
+ACB: bank has no subsongs (ignore)
+failed opening /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0726.acb
+decoding /home/opc/guess-updater/work/_raw/audio/resources/music_short_m0726.awb
+sample rate: 48000 Hz
+channels: 2
+channel mask: 0x3 / FL FR
+stream total samples: 5383385 (1:52.154 seconds)
+encoding: CRI HCA
+layout: flat
+metadata from: CRI HCA header
+bitrate: 255 kbps
+stream name: music_short_m0726
+sample type: float
+play duration: 5383385 samples (1:52.154 seconds)
+audio NEW m0530.mp3
+$ /usr/bin/ffmpeg -y -loglevel error -i /home/opc/guess-updater/work/wav/m0726.wav -vn -c:a libmp3lame -b:a 96k /usr/share/nginx/html/images/guess/audio/m0726.mp3
+audio NEW m0726.mp3
+Cards in DB: 215
+Cards hosted: 213
+Missing hosted cards: 2
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/cards --filter ^img_card_full_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 2 files to /home/opc/guess-updater/work/_raw/cards
+  0%|          | 0/2 [00:00<?, ?file/s][httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/nNYQyq "HTTP/2 200 OK"
+[httpx] HTTP Request: GET https://asset.game-hololive-dreams.com/myOBhL "HTTP/2 200 OK"
+ 50%|█████     | 1/2 [00:00<00:00,  2.86file/s]100%|██████████| 2/2 [00:00<00:00,  5.66file/s]
+card NEW 00030-5-uniq-0125-00.png
+card NEW 00037-5-uniq-0124-00.png
+cards.json rows: 215
+
+=== COMPLETE ===
+Songs manifest: 248
+New jackets: 6; failures: 0
+New audio:   6; failures: 0
+New cards:   2; failures: 0
+Hosted cards: 215
+songs.json: /usr/share/nginx/html/images/guess/data/songs.json
+cards.json: /usr/share/nginx/html/images/guess/data/cards.json
+[guess-controller] Fixing Guess web permissions...
+[guess-controller] Copying fresh Guess JSON manifests back to bot...
+[guess-controller] Finished successfully.
+[guess-controller] Local HOLODORI counts:
+  ★★★: 54
+  ★★★★: 54
+  ★★★★★: 214
+[guess-controller] Local Guess manifests:
+-rw-r--r-- 1 nana0411 nana0411 29K Dec  7 10:11 /home/nana0411/4newCards/Cards/images/guess/data/cards.json
+-rw-r--r-- 1 nana0411 nana0411 52K Dec  7 10:11 /home/nana0411/4newCards/Cards/images/guess/data/songs.json
+
+============================================================
+[guess-controller] 2026-12-07T10:15:11+09:00
+============================================================
+[guess-controller] Refreshing own Holodori master...
+============================================================
+1. CHECKING LIVE MASTER
+============================================================
+Fetching Master/Get...
+[master] app version 1.3.1 (HolodoriDB Global metadata)
+Master version: e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+Master packs: 394
+
+========================================================================
+UPDATE COMPLETE
+========================================================================
+Cards: 215
+Lang rows: 215
+Missing names: 0
+Snapshot: snapshots/e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54.json
+Latest: latest.json
+
+=== DIFF ===
+Added: 0
+Removed: 0
+Changed: 0
+
+============================================================
+2. SYNCING NEW CARDS TO ASSET WATCHER
+============================================================
+
+New pending cards: 0
+Total tracked cards: 34
+Updated: /home/nana0411/holodori-own/pending_cards.json
+
+============================================================
+3. CHECKING PENDING ASSETS
+============================================================
+No cards are waiting for assets.
+[guess-controller] Master before: e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+[guess-controller] Master after : e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+[guess-controller] Refreshing Holodori asset catalog...
+[catalog] appver: using 1.3.1
+[catalog] app version 1.3.1
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /tmp/holodori-catalog-refresh
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+[guess-controller] Changes: MASTER=0 CATALOG=1 FORCE=0
+[guess-controller] Updating/organizing local Holodori cards from own master...
+Holodori card update check started
+Live master source: /home/nana0411/holodori-own/master-client/latest.json
+$ git pull --ff-only
+Already up to date.
+Master version: e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+Asset tools changed: False
+No card differences available. No card assets were downloaded.
+[guess-controller] Syncing ★★★ / ★★★★ / ★★★★★ into local bot...
+[guess-controller] Ensuring remote HOLODORI directories exist...
+[guess-controller] Syncing HOLODORI card folders to OPC...
+[guess-controller] Sending fresh catalog to OPC...
+[guess-controller] Sending fresh master data to OPC...
+[guess-controller] Running OPC Guess updater...
+[guess-update] Forced check; DB commit unchanged.
+=== GUESS FULL UPDATE ===
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/jackets --filter ^img_music_jacket_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /home/opc/guess-updater/work/_raw/jackets
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/audio --filter ^music_short_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /home/opc/guess-updater/work/_raw/audio
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+Cards in DB: 215
+Cards hosted: 215
+Missing hosted cards: 0
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/cards --filter ^img_card_full_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /home/opc/guess-updater/work/_raw/cards
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+cards.json rows: 215
+
+=== COMPLETE ===
+Songs manifest: 248
+New jackets: 0; failures: 0
+New audio:   0; failures: 0
+New cards:   0; failures: 0
+Hosted cards: 215
+songs.json: /usr/share/nginx/html/images/guess/data/songs.json
+cards.json: /usr/share/nginx/html/images/guess/data/cards.json
+[guess-controller] Fixing Guess web permissions...
+[guess-controller] Copying fresh Guess JSON manifests back to bot...
+[guess-controller] Finished successfully.
+[guess-controller] Local HOLODORI counts:
+  ★★★: 54
+  ★★★★: 54
+  ★★★★★: 214
+[guess-controller] Local Guess manifests:
+-rw-r--r-- 1 nana0411 nana0411 29K Dec  7 10:15 /home/nana0411/4newCards/Cards/images/guess/data/cards.json
+-rw-r--r-- 1 nana0411 nana0411 52K Dec  7 10:15 /home/nana0411/4newCards/Cards/images/guess/data/songs.json
