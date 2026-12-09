@@ -21,7 +21,7 @@ const {
 
 const User = require('../../models/User');
 const { rarityChoices } = require('../../utils/rarities');
-const { artRarity } = require('../../config/unknownCards');
+const { artRarity, artworkExtension } = require('../../config/unknownCards');
 const { resolveCardColor, getAttributeEmoji } = require('../../config/holomemColor');
 
 const IMAGE_BASE = 'http://152.69.195.48/images';
@@ -97,7 +97,7 @@ function buildCardImageUrl(name, rarity, variant = null) {
     }
   }
 
-  return `${baseUrl}/${artRarity(name, normalizedRarity)}/${encodedName}.png`;
+  return `${baseUrl}/${artRarity(name, normalizedRarity)}/${encodedName}${artworkExtension(name)}`;
 }
 // Attribute (color/type) sort order
 const COLOR_SORT_ORDER = {

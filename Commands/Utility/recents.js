@@ -1,5 +1,5 @@
 const { booFileName } = require('../../config/halTarot');
-const { artRarity } = require('../../config/unknownCards');
+const { artRarity, artworkExtension } = require('../../config/unknownCards');
 const { installLocalImageTransport } = require('../../utils/localizeInteractionEmbeds');
 // Commands/Utility/recents.js
 
@@ -211,7 +211,7 @@ function buildCardImageUrl(name, rarity, variant = null) {
     if (folder) return `${baseUrl}/SUN/${folder}/${encodedName}.png`;
   }
 
-  return `${baseUrl}/${artRarity(name, normalizedRarity)}/${encodedName}.png`;
+  return `${baseUrl}/${artRarity(name, normalizedRarity)}/${encodedName}${artworkExtension(name)}`;
 }
 
 function escapeMarkdown(str = '') {

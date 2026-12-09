@@ -31,9 +31,10 @@ const NUMBERED_PADORUS = Object.freeze([
   ratePercent,
 })));
 
-// The existing Padoru X (Fubuki) stays under ??? with artwork in XMAS.
+// The existing Padoru X is a different card and must remain untouched.
+// Christmas 2026 Fubuki is Padoru X2 (???, artwork in XMAS2).
 // XMAS X (Zeta) is mission-exclusive and stays under ??? with artwork in XMAS2.
-const PADORU_X = Object.freeze({ name: 'Padoru X', member: 'Fubuki', rarity: '???', artRarity: 'XMAS', ratePercent: 0.01 });
+const PADORU_X = Object.freeze({ name: 'Padoru X2', member: 'Fubuki', rarity: '???', artRarity: 'XMAS2', ratePercent: 0.01 });
 const XMAS_X = Object.freeze({ name: 'XMAS X', member: 'Zeta', rarity: '???', artRarity: 'XMAS2', missionOnly: true });
 
 module.exports = { NUMBERED_PADORUS, PADORU_X, XMAS_X };

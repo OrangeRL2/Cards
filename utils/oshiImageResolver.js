@@ -3,7 +3,7 @@
 // Oshi images are sent to Discord as attachments to avoid hotlink failures.
 const fs = require('node:fs');
 const path = require('node:path');
-const { artRarity, SOURCE_RARITIES } = require('../config/unknownCards');
+const { artRarity, SOURCE_RARITIES, artworkExtension } = require('../config/unknownCards');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', 'assets', 'images');
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
@@ -82,7 +82,7 @@ function embedImage(filePath, filenameStem = 'oshi-artwork') {
 function remoteOshiImageUrl(rarity, cardName) {
   const pieces = imageParts(rarity, cardName);
   if (!pieces) return null;
-  const ext = pieces.cardName === 'Halloween X' && String(rarity).toUpperCase() === '???' ? '.jpg' : '.png';
+  const ext = pieces.cardName === 'Halloween X' && String(rarity).toUpperCase() === '???' ? '.jpg' : artworkExtension(pieces.cardName);
   return `${IMAGE_BASE}/${pieces.segments.map(encodeURIComponent).join('/')}/${encodeURIComponent(pieces.cardName)}${ext}`;
 }
 

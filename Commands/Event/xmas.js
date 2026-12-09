@@ -51,7 +51,7 @@ function homeView(s,data){
   'Choose a section below. The exchange and voucher system is being prepared; **nothing in this menu consumes or awards cards yet**.')
   .addFields(
    {name:'XMAS2 Collection',value:`**${data.distinct}/20** different Padorus\n**${data.total}** copies owned (${data.unlocked} unlocked)`,inline:true},
-   {name:'Special Cards (???)',value:`Padoru X — Fubuki: **${data.fubuki}**\nXMAS X — Zeta: **${data.zeta}**`,inline:true},
+   {name:'Special Cards (???)',value:`Padoru X2 — Fubuki: **${data.fubuki}**\nXMAS X — Zeta: **${data.zeta}**`,inline:true},
    {name:'Exchange',value:`Gift Padorus to receive a reward-selection voucher. Planned voucher deadline: **${VOUCHER_DEADLINE_JST}**.`,inline:false}
   ),homeButtons(s));
 }
@@ -72,7 +72,7 @@ function oddsView(s){
   .addFields(
    {name:'Padoru 1–10',value:formatted.slice(0,10).join('\n'),inline:true},
    {name:'Padoru 11–20',value:formatted.slice(10).join('\n'),inline:true},
-   {name:'Special Cards',value:'**Padoru X (Fubuki): 0.01%**\n**XMAS X (Zeta):** Mission reward only.',inline:false}
+   {name:'Special Cards',value:'**Padoru X2 (Fubuki): 0.01%**\n**XMAS X (Zeta):** Mission reward only.',inline:false}
   ),back(s));
 }
 function rewardSelect(s){

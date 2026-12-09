@@ -104,7 +104,10 @@ function buildMissingCardImageUrl(card) {
   if (rarity === 'COL' || rarity === 'ORI') {
     return `${baseUrl}/${encodeURIComponent(rarity)}/secret.png`;
   }
-  return `${baseUrl}/${encodeURIComponent(artRarity(card?.name, rarity))}/${encodedName}.png`;
+  // Use the real filename extension; XMAS X is an animated .gif.
+  const ext = path.extname(String(card?.file || '')).toLowerCase();
+  const imageExt = ['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext) ? ext : '.png';
+  return `${baseUrl}/${encodeURIComponent(artRarity(card?.name, rarity))}/${encodedName}${imageExt}`;
 }
 
 module.exports = {
