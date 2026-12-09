@@ -8,6 +8,7 @@ const path = require('path');
 
 const User = require('../../models/User');
 const halEvent = require('../../utils/halEvent');
+const { rollXmas2ExtraSlot } = require('../../utils/xmas2PullBonus');
 const { candyForPack } = require('../../utils/halCandy');
 const { isTrickBoo } = require('../../config/halTarot');
 const halPull = require('../../utils/halPullEffects');
@@ -338,6 +339,8 @@ module.exports = {
       }
       const halBooDrop = halTarot?.number === 13 ? null : halEvent.rollBooExtraSlot();
       if (halBooDrop) pack.push(halBooDrop);
+      const xmas2Bonus = rollXmas2ExtraSlot();
+      if (xmas2Bonus) pack.push(xmas2Bonus);
       console.debug('[pull] drawPack returned', { drawToken, packLength: Array.isArray(pack) ? pack.length : null });
     } catch (err) {
       console.error('drawPack error after consume:', err);

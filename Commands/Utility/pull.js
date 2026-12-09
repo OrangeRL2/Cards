@@ -9,6 +9,7 @@ const path = require('path');
 const User = require('../../models/User');
 const { loadMatchingInventoryCards } = require('../../utils/loadMatchingInventoryCards');
 const halEvent = require('../../utils/halEvent');
+const { rollXmas2ExtraSlot } = require('../../utils/xmas2PullBonus');
 const { candyForPack } = require('../../utils/halCandy');
 const { isTrickBoo } = require('../../config/halTarot');
 const halPull = require('../../utils/halPullEffects');
@@ -758,6 +759,8 @@ const frozen = isFrozen(discordUserId, member);
         // The BOO is a collectible bonus card, not a tarot effect.
         const halBooDrop = halTarot?.number === 13 ? null : halEvent.rollBooExtraSlot();
         if (halBooDrop) pack.push(halBooDrop);
+        const xmas2Bonus = rollXmas2ExtraSlot();
+        if (xmas2Bonus) pack.push(xmas2Bonus);
       } catch (err) {
         console.error('drawPack error after consume:', err);
 

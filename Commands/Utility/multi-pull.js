@@ -9,6 +9,7 @@ const path = require('path');
 const User = require('../../models/User');
 const { loadMatchingInventoryCards } = require('../../utils/loadMatchingInventoryCards');
 const halEvent = require('../../utils/halEvent');
+const { rollXmas2ExtraSlot } = require('../../utils/xmas2PullBonus');
 const { candyForPack } = require('../../utils/halCandy');
 const { isTrickBoo } = require('../../config/halTarot');
 const halPull = require('../../utils/halPullEffects');
@@ -768,6 +769,8 @@ const frozen = isFrozen(discordUserId, member);
           }
           const halBooDrop = halTarot?.number === 13 ? null : halEvent.rollBooExtraSlot();
           if (halBooDrop) drawnPack.push(halBooDrop);
+          const xmas2Bonus = rollXmas2ExtraSlot();
+          if (xmas2Bonus) drawnPack.push(xmas2Bonus);
           packs.push(drawnPack);
           if (!pityNoTrack) {
             const packHasSEC = drawnPack.some(item => String(item?.rarity ?? '').toUpperCase() === 'SEC');

@@ -39,7 +39,8 @@ function inventorySnapshot(doc){
  }
  const entries=[...owned.values()];
  return {owned,fubuki,zeta,total:entries.reduce((n,v)=>n+v.count,0),
-  unlocked:entries.reduce((n,v)=>n+v.unlocked,0),distinct:entries.filter(v=>v.count>0).length};
+  unlocked:entries.reduce((n,v)=>n+v.unlocked,0),distinct:entries.filter(v=>v.count>0).length,
+  uniqueUnlocked:entries.filter(v=>v.unlocked>0).length};
 }
 async function getSnapshot(userId){
  const user=await User.findOne({id:String(userId)}).select('cards').lean().exec();
@@ -85,12 +86,12 @@ function rewardSelect(s){
 function rewardsView(s,data){
  const lines=REWARDS.map(r=>`**${r.cost}** — ${r.label}${r.maxClaims?` (max ${r.maxClaims} claims)`:''}`);
  return screen(embed('Christmas 2026 — Exchange Rewards',
-  `**Numbered Padorus owned:** ${data.total} copies (${data.unlocked} unlocked).\n\n${lines.join('\n')}\n\n`+
-  'Choose a reward to see its special conditions. The role of special X cards and the duplicate-card exchange policy are not finalized.\n\n'+
+  `**Unique unlocked numbered Padorus:** ${data.uniqueUnlocked}/20.\n**Total copies:** ${data.total} (${data.unlocked} unlocked).\n\n${lines.join('\n')}\n\n`+
+  'Every exchange requires **different numbered Padorus**. Each Padoru number can count only once per exchange; duplicates cannot substitute for missing numbers. Special X cards are not part of the numbered exchange pool.\n\nChoose a reward to see its special conditions.\n\n'+
   '**Preview only:** no cards are spent and no voucher is created.'),[rewardSelect(s),...back(s)]);
 }
 function rewardDetailView(s,data,reward){
- const missing=Math.max(0,reward.cost-data.unlocked);
+ const missing=Math.max(0,reward.cost-data.uniqueUnlocked);
  const groups=reward.requiredGroups.map(group=>{
   const present=group.some(n=>(data.owned.get(n)?.unlocked||0)>0);
   return `${present?'Present':'Missing'}: ${group.map(n=>`Padoru ${n}`).join(' / ')}`;
@@ -100,10 +101,10 @@ function rewardDetailView(s,data,reward){
   ? reward.requiredGroups.map(group=>group.length===1?`Padoru ${group[0]}`:`One of ${group.map(n=>`Padoru ${n}`).join(' / ')}`).join('\n')
   :'No specified numbered cards beyond the exchange cost.';
  return screen(embed(`Exchange Preview — ${reward.label}`,
-  `**Cost:** ${reward.cost} Padorus\n**Reward:** ${detail}\n`+
+  `**Cost:** ${reward.cost} different numbered Padorus (one copy per number)\n**Reward:** ${detail}\n`+
   (reward.maxClaims?`**Maximum:** ${reward.maxClaims} claims per player\n`:'')+
   `\n**Required among the submitted cards:**\n${required}\n\n`+
-  `**Current unlocked numbered copies:** ${data.unlocked}/${reward.cost}${missing?` (need ${missing} more)`:''}`+
+  `**Current unique unlocked Padorus:** ${data.uniqueUnlocked}/${reward.cost}${missing?` (need ${missing} different numbers)`: ''}`+
   (groups.length?`\n${groups.join('\n')}`:'')+
   '\n\n**Exchange is not live.** These numbers are a preliminary check, not an authorization to trade. No cards or vouchers change here.'),
   [row(btn(s,'rewards','All Rewards'),btn(s,'home','Hub'))]);

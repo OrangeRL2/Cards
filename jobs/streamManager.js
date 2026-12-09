@@ -39,6 +39,14 @@ const FINAL_ORDER_WINDOW_MS = 15 * 60 * 1000;
 const REFRESH_DEBOUNCE_MS = 2000;
 const FES_REWARD_HAPPINESS = 750;
 
+function featuredMilestoneHappiness(ev) {
+  const overrides = ev?.rewardOverrides || {};
+  if (!overrides.firstPlaceRewardRarity || !overrides.firstPlaceRewardCardName) return null;
+  if (String(overrides.firstPlaceRewardRarity).trim().toUpperCase() === 'FES') return FES_REWARD_HAPPINESS;
+  const configured = Number(overrides.milestoneHappiness);
+  return Number.isSafeInteger(configured) && configured > 0 ? configured : null;
+}
+
 const SUB_VALUES = Object.freeze({
   SR: 5,
   OSR: 5,
@@ -338,9 +346,9 @@ function buildStreamEmbedAndButtons(ev) {
       `Support **${label}** with Likes, Subs, and Superchats.\n` +
       `💸 **¥1 = 10 fans = 1 Happiness**` +
       (ev.rewardOverrides?.firstPlaceRewardRarity && ev.rewardOverrides?.firstPlaceRewardCardName
-        ? String(ev.rewardOverrides.firstPlaceRewardRarity).toUpperCase() === 'FES'
-          ? `\n🎁 **1st place:** [FES] ${ev.rewardOverrides.firstPlaceRewardCardName} (guaranteed)` +
-            `\n🎁 **FES milestone:** Other fans contributing **${FES_REWARD_HAPPINESS} Happiness** or more also receive this card`
+        ? featuredMilestoneHappiness(ev) !== null
+          ? `\n🎁 **1st place:** [${ev.rewardOverrides.firstPlaceRewardRarity}] ${ev.rewardOverrides.firstPlaceRewardCardName} (guaranteed)` +
+            `\n🎁 **Milestone:** Other fans contributing **${featuredMilestoneHappiness(ev)} Happiness** or more also receive this card`
           : `\n🎁 **1st place:** [${ev.rewardOverrides.firstPlaceRewardRarity}] ${ev.rewardOverrides.firstPlaceRewardCardName}`
         : '')
     )
@@ -1459,6 +1467,8 @@ async function settleEndedEvents(client = null) {
       const featuredRarity = String(ev.rewardOverrides?.firstPlaceRewardRarity || 'ORI').trim().toUpperCase();
       const featuredCard = String(ev.rewardOverrides?.firstPlaceRewardCardName || defaultStreamCardName(label)).trim();
       const isFesMilestone = featuredRarity === 'FES';
+      const milestoneThreshold = featuredMilestoneHappiness(ev);
+      const milestoneTier = isFesMilestone ? 'FES (750+ Happiness)' : `Milestone (${milestoneThreshold}+ Happiness)`;
 
       for (const p of sorted) {
   try {
@@ -1522,21 +1532,22 @@ async function settleEndedEvents(client = null) {
         } catch (err) { console.error('[stream settle] second', err); }
       }
 
-      // FES grants the featured card to first place regardless of Happiness.
-      // Other participants receive it once if they reach the milestone.
-      if (isFesMilestone) {
+      // The featured reward always goes to first place; a configured Happiness
+      // milestone also grants it to other qualifying participants. FES keeps
+      // its original fixed 750-Happiness rule when no explicit flag is used.
+      if (milestoneThreshold !== null) {
         for (const participant of sorted) {
           if (winners[0] && String(participant.userId) === String(winners[0].userId)) continue;
-          if (Number(participant.happiness || 0) < FES_REWARD_HAPPINESS) continue;
+          if (Number(participant.happiness || 0) < milestoneThreshold) continue;
           try {
             const alreadyAwarded = await StreamActionLog.exists({
               eventId: ev.eventId,
               userId: participant.userId,
               action: 'reward',
-              'meta.tier': 'FES (750+ Happiness)',
+              'meta.tier': milestoneTier,
             });
             if (alreadyAwarded) continue;
-            await addCardToUser(participant.userId, featuredCard, 'FES', 1);
+            await addCardToUser(participant.userId, featuredCard, featuredRarity, 1);
             await StreamActionLog.create({
               eventId: ev.eventId,
               userId: participant.userId,
@@ -1544,15 +1555,15 @@ async function settleEndedEvents(client = null) {
               action: 'reward',
               happiness: 0,
               meta: {
-                tier: 'FES (750+ Happiness)',
-                reward: 'FES',
+                tier: milestoneTier,
+                reward: featuredRarity,
                 card: featuredCard,
-                threshold: FES_REWARD_HAPPINESS,
+                threshold: milestoneThreshold,
                 contribution: Number(participant.happiness),
               },
             });
           } catch (err) {
-            console.error('[stream settle] FES milestone', participant.userId, err);
+            console.error('[stream settle] featured milestone', participant.userId, err);
           }
         }
       }
