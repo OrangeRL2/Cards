@@ -9,6 +9,7 @@ const SOURCE_RARITIES = Object.freeze({
   'Easter Y': 'EAS',
   'Easter X': 'EAS',
   'Padoru X': 'XMAS',
+  'XMAS X': 'XMAS2',
 });
 const UNKNOWN_CARD_NAMES = Object.freeze(Object.keys(SOURCE_RARITIES));
 

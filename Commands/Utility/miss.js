@@ -29,7 +29,7 @@ const RARITY_ORDER = [
   'C', 'U', 'R', 'S', 'RR', 'OC', 'SR', 'COL', 'OSR',
   'P', 'SP', 'SY', 'UR', 'OUR', 'HR', 'BDAY', 'UP', 'SEC', 'ORI', 'EV',
 ];
-const RARITY2_ORDER = ['XMAS', 'VAL', 'EAS', 'SUN', 'BOO', '???', 'FES', '★★★', '★★★★', '★★★★★'];
+const RARITY2_ORDER = ['XMAS', 'XMAS2', 'VAL', 'EAS', 'SUN', 'BOO', '???', 'FES', '★★★', '★★★★', '★★★★★'];
 const ALL_RARITY_ORDER = [...RARITY2_ORDER, ...RARITY_ORDER];
 
 const COLOR_MAP = {
@@ -41,6 +41,7 @@ const COLOR_MAP = {
   '★★★★': 0xE8B4F8,
   '★★★★★': 0xFFD166,
   XMAS:   0x05472A, // XMAS Green
+  XMAS2:  0x05472A, // Christmas 2026
   C:    Colors.Grey, 
   U:    Colors.White,
   R:    0x7bacec, // R Light Blue
@@ -217,10 +218,10 @@ requireOshi: true,
           continue;
         }
 
-        // ??? is a virtual collection whose five cards retain artwork in
-        // their original folders (BOO / EAS / XMAS). Filter source rarities
+        // ??? is a virtual collection: special cards retain artwork in
+        // their original folders (BOO / EAS / XMAS / XMAS2). Filter source rarities
         // so those cards never appear as missing EAS, XMAS or BOO cards.
-        const folders = rarity === '???' ? ['BOO', 'EAS', 'XMAS'] : [rarity];
+        const folders = rarity === '???' ? ['BOO', 'EAS', 'XMAS', 'XMAS2'] : [rarity];
         for (const folder of folders) {
           const rarityFiles = Array.isArray(pools[folder]) ? pools[folder] : [];
           for (const file of rarityFiles) {
@@ -258,6 +259,9 @@ requireOshi: true,
       });
 
       if (missing.length === 0) {
+        if (filterRNorm === 'XMAS2' && !universe.some(card => card.rarity === 'XMAS2')) {
+          return interaction.editReply({ content: 'No XMAS2 artwork has been loaded yet.', ephemeral: true });
+        }
         return interaction.editReply({ content: 'You have all matching cards (no misses).', ephemeral: true });
       }
 

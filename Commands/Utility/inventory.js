@@ -124,6 +124,7 @@ function escapeMarkdown(str = '') {
 
 const RARITY_ORDER = {
   XMAS: 1,
+  XMAS2: 1.5,
   VAL: 2,
   EAS: 3,
   SUN: 4,
@@ -158,6 +159,7 @@ const RARITY_ORDER = {
 
 const RARITY_COLORS = {
   XMAS: 0x05472A,
+  XMAS2: 0x05472A,
   SUN: 0xF4C542,
   BOO: 0x9B59B6,
   '???': 0xFFD166,

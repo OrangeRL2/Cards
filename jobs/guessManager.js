@@ -354,6 +354,14 @@ async function completePersonalRound(round, channel, reason, winnerMessage = nul
   if (!round || activePersonalRounds.get(String(round.starterId)) !== round) return;
   activePersonalRounds.delete(String(round.starterId));
   round.resolving = true;
+  if (reason === 'timeout') {
+    const deadline = round.startedAt + PERSONAL_SECONDS * 1000;
+    const last = round.lastAnswerAttempt;
+    const lastGuess = last ? JSON.stringify(last.text) : '(none)';
+    const createdDelta = last ? `${last.createdAt - deadline}ms` : 'n/a';
+    const handledDelta = last ? `${last.handledAt - deadline}ms` : 'n/a';
+    console.log(`[guess-debug] PERSONAL TIMEOUT | user=${round.starterId} | mode=${round.mode} | channel=${round.channelId} | answer=${JSON.stringify(round.answerName)} (${round.answerId}) | wrongs=${Number(round.personalWrongs || 0)} | lastGuess=${lastGuess} | lastGuessCreatedVsDeadline=${createdDelta} | lastGuessHandledVsDeadline=${handledDelta} | timeoutLoggedVsDeadline=${Date.now() - deadline}ms`);
+  }
   let reward = null;
   let rewardError = null;
   if (reason === 'correct') {
@@ -398,6 +406,17 @@ async function completePersonalRound(round, channel, reason, winnerMessage = nul
 async function handlePersonalMessage(message, round, content) {
   if (round.resolving) return;
   const command = content.toLowerCase().replace(/\s+/g, '');
+  if (!['hint', 'time', 'end'].includes(command)) {
+    // Keep only the latest submitted answer for timeout diagnostics.
+    // Discord's creation time and the handler's time distinguish a late
+    // submission from a timely message that the bot processed too late.
+    const handledAt = Date.now();
+    round.lastAnswerAttempt = {
+      text: content,
+      createdAt: Number(message.createdTimestamp) || handledAt,
+      handledAt,
+    };
+  }
   if (Date.now() >= round.startedAt + PERSONAL_SECONDS * 1000) {
     await completePersonalRound(round, message.channel, 'timeout');
     return;

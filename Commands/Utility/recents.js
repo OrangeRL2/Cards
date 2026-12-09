@@ -150,6 +150,7 @@ function rowText(row) {
 
 const RARITY_COLORS = {
   XMAS: 0x05472A,
+  XMAS2: 0x05472A,
   SUN: 0xF4C542,
   BOO: 0x9B59B6,
   '???': 0xFFD166,

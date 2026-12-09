@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const User = require('../models/User');
 const pools = require('../utils/loadImages');
+const { storedRarity } = require('../config/unknownCards');
 const { resolveCardColor } = require('../config/holomemColor');
 
 // Keep consistent with your other prefix command style
@@ -12,7 +13,7 @@ const ALLOWED_IDS = ['153551890976735232', '409717160995192832', '27212912984168
 
 // Same rarity order as /miss [1](https://ace00101-my.sharepoint.com/personal/nauldee_nawill_ace00101_onmicrosoft_com/Documents/Microsoft%20Copilot%20Chat%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/miss.js)
 const RARITY_ORDER = [
-  'XMAS', 'VAL', 'EAS', 'C', 'U', 'R', 'S', 'RR', 'OC', 'SR', 'COL', 'OSR', 'P',
+  'XMAS', 'XMAS2', 'VAL', 'EAS', 'C', 'U', 'R', 'S', 'RR', 'OC', 'SR', 'COL', 'OSR', 'P',
   'SP', 'SY', 'UR', 'OUR', 'HR', 'BDAY', 'UP', 'SEC', 'ORI'
 ];
 
@@ -102,7 +103,8 @@ module.exports = {
         const files = Array.isArray(pools[rarity]) ? pools[rarity] : [];
         for (const f of files) {
           const name = path.basename(f, path.extname(f));
-          universe.push({ rarity, name });
+          // Special X cards belong to ???, even though their art is in an event folder.
+          universe.push({ rarity: storedRarity(name, rarity), name });
         }
       }
 
