@@ -7,6 +7,7 @@ const pools = require('../utils/loadImages');
 const {
   pickWeighted,
   buildSlotOptions,
+  applyFinalRateMultiplier,
   getUserProfile,
   getOverrides,
 } = require('../utils/rates');
@@ -163,6 +164,18 @@ function chooseRarityAndFile(options, userId, useSpecialRates, summerIsland) {
   return { rarity, file };
 }
 
+/**
+ * In threads/forum posts, rateMultiplier=0 means base-rarity-only.
+ * buildSlotOptions applies absolute profile overrides after scaling; lock the
+ * final table as well so those overrides cannot re-enable rare results.
+ * Guaranteed SEC pity is handled separately by the rare slot.
+ */
+function enforceThreadBaseOnly(options, rateMultiplier, guaranteed = false) {
+  return rateMultiplier === 0 && !guaranteed
+    ? applyFinalRateMultiplier(options, 0)
+    : options;
+}
+
 async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
   const results = [];
   const idStr = String(userId);
@@ -215,10 +228,11 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common1')
     );
+    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
-        options,
+        finalOptions,
         userId,
         useSpecialRates,
         summerIsland
@@ -234,10 +248,11 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common2')
     );
+    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
-        options,
+        finalOptions,
         userId,
         useSpecialRates,
         summerIsland
@@ -253,10 +268,11 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common3')
     );
+    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
-        options,
+        finalOptions,
         userId,
         useSpecialRates,
         summerIsland
@@ -272,10 +288,11 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common4')
     );
+    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
-        options,
+        finalOptions,
         userId,
         useSpecialRates,
         summerIsland
@@ -297,10 +314,11 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', slotName)
     );
+    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
-        options,
+        finalOptions,
         userId,
         useSpecialRates,
         summerIsland
@@ -326,10 +344,11 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       mergedOverrides
     );
+    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier, Boolean(opts?.forceSEC));
 
     results.push(
       chooseRarityAndFile(
-        options,
+        finalOptions,
         userId,
         useSpecialRates,
         summerIsland

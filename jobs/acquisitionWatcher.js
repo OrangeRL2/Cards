@@ -12,7 +12,7 @@
 
 const User = require('../models/User');
 const {
-  isTrackedRarity,
+  isTrackedAcquisition,
   normalizeRarity,
   getRetentionCutoff,
   MAX_ACQUISITION_BATCHES,
@@ -92,7 +92,7 @@ function positiveDifferences(before, after) {
     const delta = Number(current.count || 0) - previousCount;
 
     if (delta <= 0) continue;
-    if (!isTrackedRarity(current.rarity)) continue;
+    if (!isTrackedAcquisition(current)) continue;
 
     gained.push({
       name: current.name,
@@ -382,7 +382,7 @@ function applyIncrementalChange(change) {
   for (const [key, previousCount] of previousTotals) {
     const current = counts.get(key);
     const difference = current.count - previousCount;
-    if (difference > 0 && isTrackedRarity(current.rarity)) {
+    if (difference > 0 && isTrackedAcquisition(current)) {
       gained.push({ name: current.name, rarity: current.rarity,
         variant: current.variant ?? null, count: difference });
     }

@@ -229,6 +229,9 @@ requireOshi: true,
           const rarityFiles = Array.isArray(pools[folder]) ? pools[folder] : [];
           for (const file of rarityFiles) {
             const name = path.basename(file, path.extname(file));
+            // The New Year's Day surprise is deliberately not part of /miss,
+            // including ALL and XMAS2, even after its artwork is uploaded.
+            if (name === 'New Years Card 2027') continue;
             if (rarity === '???' ? sourceRarity(name) !== folder : isUnknownCard(name) && sourceRarity(name) === folder) continue;
             universe.push({ rarity, name, file });
           }

@@ -1,7 +1,7 @@
 'use strict';
 // Christmas 2026 Padoru catalog. Padoru numbers are the exact artwork stems
 // under assets/images/XMAS2 (e.g., Padoru 1.png).
-// This is metadata only. The event roll and exchange commands are not active yet.
+// Used by Christmas bonus draws, collection display and exchanges.
 const NUMBERED_PADORUS = Object.freeze([
   ['Raden', 7.7],
   ['Vivi', 7.7],

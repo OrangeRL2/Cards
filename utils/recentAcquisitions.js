@@ -12,6 +12,13 @@ const DEFAULT_RECENT_RARITIES = new Set(
   RARITY_ORDER.filter(rarity => !HIDDEN_FROM_RECENTS.has(rarity))
 );
 
+// Keep only the ten rarest numbered XMAS2 Padorus in acquisition history.
+// The original watcher rules for every other rarity remain unchanged.
+// Padoru X2 is stored under ??? and remains tracked as an exceptional card.
+const XMAS2_TRACKED_PADORUS = new Set(
+  Array.from({ length: 10 }, (_, index) => `padoru ${index + 11}`)
+);
+
 const RETENTION_DAYS = 30;
 const MAX_ACQUISITION_BATCHES = 500;
 
@@ -21,6 +28,16 @@ function normalizeRarity(value) {
 
 function isTrackedRarity(rarity) {
   return DEFAULT_RECENT_RARITIES.has(normalizeRarity(rarity));
+}
+
+
+function isTrackedAcquisition(card) {
+  const rarity = normalizeRarity(card?.rarity);
+  if (!isTrackedRarity(rarity)) return false;
+  if (rarity !== 'XMAS2') return true;
+
+  const name = String(card?.name ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return XMAS2_TRACKED_PADORUS.has(name);
 }
 
 function getJstDayStart(date = new Date()) {
@@ -90,6 +107,7 @@ module.exports = {
   MAX_ACQUISITION_BATCHES,
   normalizeRarity,
   isTrackedRarity,
+  isTrackedAcquisition,
   getJstDayStart,
   getRetentionCutoff,
   parseRaritySelector,

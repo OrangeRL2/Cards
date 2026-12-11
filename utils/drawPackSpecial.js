@@ -2,7 +2,7 @@
 const path = require('path');
 const pools = require('./loadImages');
 const { pickCardFromRarityFolder } = require('./cardPicker');
-const { pickWeighted, buildSlotOptions, getUserProfile, getOverrides } = require('./rates');
+const { pickWeighted, buildSlotOptions, applyFinalRateMultiplier, getUserProfile, getOverrides } = require('./rates');
 const { SPECIAL_BASES } = require('./pullSlotBases');
 const { rollExtraSlot } = require('./extraSlot');
 
@@ -131,6 +131,13 @@ async function pickForSlot(rarity, specialLabel) {
   return path.basename(raw);
 }
 
+/** Apply final thread/forum lock after absolute user overrides. */
+function enforceThreadBaseOnly(options, rateMultiplier, guaranteed = false) {
+  return rateMultiplier === 0 && !guaranteed
+    ? applyFinalRateMultiplier(options, 0)
+    : options;
+}
+
 async function drawPackSpecial(userId, specialLabel, opts = {}) {
   const results = [];
 
@@ -169,7 +176,7 @@ async function drawPackSpecial(userId, specialLabel, opts = {}) {
   const commonSlot1Base = SPECIAL_BASES.common1;
   {
     const options = buildSlotOptions(commonSlot1Base, rate, getOverrides(profile, 'special', 'common1'));
-    const rarity = pickWeighted(options);
+    const rarity = pickWeighted(enforceThreadBaseOnly(options, contextRateMultiplier));
     const file = await pickForSlot(rarity, variantLabel);
     results.push({ rarity, file });
   }
@@ -177,7 +184,7 @@ async function drawPackSpecial(userId, specialLabel, opts = {}) {
   const commonSlot2Base = SPECIAL_BASES.common2;
   {
     const options = buildSlotOptions(commonSlot2Base, rate, getOverrides(profile, 'special', 'common2'));
-    const rarity = pickWeighted(options);
+    const rarity = pickWeighted(enforceThreadBaseOnly(options, contextRateMultiplier));
     const file = await pickForSlot(rarity, variantLabel);
     results.push({ rarity, file });
   }
@@ -185,7 +192,7 @@ async function drawPackSpecial(userId, specialLabel, opts = {}) {
   const commonSlot3Base = SPECIAL_BASES.common3;
   {
     const options = buildSlotOptions(commonSlot3Base, rate, getOverrides(profile, 'special', 'common3'));
-    const rarity = pickWeighted(options);
+    const rarity = pickWeighted(enforceThreadBaseOnly(options, contextRateMultiplier));
     const file = await pickForSlot(rarity, variantLabel);
     results.push({ rarity, file });
   }
@@ -193,7 +200,7 @@ async function drawPackSpecial(userId, specialLabel, opts = {}) {
   const commonSlot4Base = SPECIAL_BASES.common4;
   {
     const options = buildSlotOptions(commonSlot4Base, rate, getOverrides(profile, 'special', 'common4'));
-    const rarity = pickWeighted(options);
+    const rarity = pickWeighted(enforceThreadBaseOnly(options, contextRateMultiplier));
     const file = await pickForSlot(rarity, variantLabel);
     results.push({ rarity, file });
   }
@@ -212,7 +219,7 @@ async function drawPackSpecial(userId, specialLabel, opts = {}) {
       rate,
       getOverrides(profile, 'special', slotName)
     );
-    const rarity = pickWeighted(options);
+    const rarity = pickWeighted(enforceThreadBaseOnly(options, contextRateMultiplier));
     const file = await pickForSlot(rarity, variantLabel);
     results.push({ rarity, file });
   }
@@ -230,7 +237,7 @@ async function drawPackSpecial(userId, specialLabel, opts = {}) {
       : baseOverrides;
 
     const options = buildSlotOptions(rareBase, rate, mergedOverrides);
-    const rarity = pickWeighted(options);
+    const rarity = pickWeighted(enforceThreadBaseOnly(options, contextRateMultiplier, Boolean(opts?.forceSEC)));
     const file = await pickForSlot(rarity, variantLabel);
     results.push({ rarity, file });
   }

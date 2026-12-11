@@ -10,6 +10,7 @@ const User = require('../../models/User');
 const { loadMatchingInventoryCards } = require('../../utils/loadMatchingInventoryCards');
 const halEvent = require('../../utils/halEvent');
 const { rollXmas2ExtraSlot } = require('../../utils/xmas2PullBonus');
+const { choosePullLoadingGif } = require('../../utils/xmas2PullAnimation');
 const { candyForPack } = require('../../utils/halCandy');
 const { isTrickBoo } = require('../../config/halTarot');
 const halPull = require('../../utils/halPullEffects');
@@ -444,7 +445,7 @@ module.exports = {
     }
 
     // Show loading GIF right away (users see something even if they spam).
-    const gifUrl = gifs[Math.floor(Math.random() * gifs.length)];
+    const gifUrl = choosePullLoadingGif(gifs);
     const loadingEmbed = new EmbedBuilder().setTitle('*PULLING...*').setColor(0x00BBFF).setImage(gifUrl);
 
     let gifShownAt = Date.now();
@@ -769,7 +770,7 @@ const frozen = isFrozen(discordUserId, member);
           }
           const halBooDrop = halTarot?.number === 13 ? null : halEvent.rollBooExtraSlot();
           if (halBooDrop) drawnPack.push(halBooDrop);
-          const xmas2Bonus = rollXmas2ExtraSlot();
+          const xmas2Bonus = rollXmas2ExtraSlot({ channelId: interaction.channelId });
           if (xmas2Bonus) drawnPack.push(xmas2Bonus);
           packs.push(drawnPack);
           if (!pityNoTrack) {

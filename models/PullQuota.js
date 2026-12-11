@@ -5,6 +5,7 @@ const PullQuotaSchema = new Schema({
   pulls:      { type: Number, required: true, default: 6 },
   lastRefill: { type: Date,   required: true, default: () => new Date() },
   eventPulls: { type: Number, required: true, default: 0 },
+  xmas2AdventCreditedDays: { type: [Number], default: [] },
   lastBirthdayGivenAt: { type: Date, required: false }, // new: last time birthday bonus was applied
   specialPulls: { type: Map, of: Number, default: {} }, // legacy; kept for existing consumers
   specialGrantRemaining: { type: Map, of: Number, default: {} }, // grant ID -> individual balance

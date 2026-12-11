@@ -9,6 +9,7 @@ const path = require('path');
 const User = require('../../models/User');
 const halEvent = require('../../utils/halEvent');
 const { rollXmas2ExtraSlot } = require('../../utils/xmas2PullBonus');
+const { choosePullLoadingGif } = require('../../utils/xmas2PullAnimation');
 const { candyForPack } = require('../../utils/halCandy');
 const { isTrickBoo } = require('../../config/halTarot');
 const halPull = require('../../utils/halPullEffects');
@@ -218,7 +219,7 @@ module.exports = {
     }
     inFlightInteractions.set(interaction.id, Date.now());
 
-    const gifUrl2 = gifs[Math.floor(Math.random() * gifs.length)];
+    const gifUrl2 = choosePullLoadingGif(gifs);
     const loadingEmbed = new EmbedBuilder().setTitle('*PULLING...*').setColor(0x00BBFF).setImage(gifUrl2);
     let gifShownAt = Date.now();
     try { await interaction.editReply({ embeds: [loadingEmbed] }); gifShownAt = Date.now(); } catch (err) { /* ignore */ }
@@ -236,6 +237,8 @@ module.exports = {
     const halContext = await halPull.createContext(discordUserId, halTarot);
     halContext.drawMode = useSpecial ? 'special' : 'normal';
     const halFactor = halTarot?.number === 7 ? 2 : (halTarot?.number === 16 ? 0.5 : 1);
+    // Forum posts and all other Discord threads are base-rarity-only.
+    const threadRateMultiplier = interaction?.channel?.isThread?.() ? 0 : 1;
     const halMagician = halTarot?.number === 1 && !(await halEvent.getState(discordUserId))?.magicianUsed;
     const halCost = halTarot?.number === 5 ? 2 : 1;
 
@@ -323,23 +326,23 @@ module.exports = {
     try {
       if (useSpecial) {
         if (!drawPackSpecial || !drawToken) throw new Error('Special draw unavailable');
-        pack = await drawPackSpecial(discordUserId, drawToken, { forceSEC: halMagician, rateMultiplier: halFactor });
+        pack = await drawPackSpecial(discordUserId, drawToken, { forceSEC: halMagician, rateMultiplier: threadRateMultiplier * halFactor });
       } else {
-        pack = await drawPack(discordUserId, null, { forceSEC: halMagician, rateMultiplier: halFactor });
+        pack = await drawPack(discordUserId, null, { forceSEC: halMagician, rateMultiplier: threadRateMultiplier * halFactor });
       }
       pack = halPull.modifyPack(pack, halContext, { forceMagician: halMagician });
       candyEarned = candyForPack(pack);
       if (halTarot?.number === 20) {
         const extra = useSpecial && drawPackSpecial
-          ? await drawPackSpecial(discordUserId, drawToken, { forceSEC: false, rateMultiplier: halFactor })
-          : await drawPack(discordUserId, null, { forceSEC: false, rateMultiplier: halFactor });
+          ? await drawPackSpecial(discordUserId, drawToken, { forceSEC: false, rateMultiplier: threadRateMultiplier * halFactor })
+          : await drawPack(discordUserId, null, { forceSEC: false, rateMultiplier: threadRateMultiplier * halFactor });
         const second = halPull.modifyPack(extra, halContext).slice(0, 8);
         candyEarned += candyForPack(second);
         pack.push(...second);
       }
       const halBooDrop = halTarot?.number === 13 ? null : halEvent.rollBooExtraSlot();
       if (halBooDrop) pack.push(halBooDrop);
-      const xmas2Bonus = rollXmas2ExtraSlot();
+      const xmas2Bonus = rollXmas2ExtraSlot({ channelId: interaction.channelId });
       if (xmas2Bonus) pack.push(xmas2Bonus);
       console.debug('[pull] drawPack returned', { drawToken, packLength: Array.isArray(pack) ? pack.length : null });
     } catch (err) {

@@ -608,6 +608,190 @@ holoWitchesEV1: {
 
     ],
   },
+  // --- Fantasy 601 variants: same ingredients as 101, separate COL outputs ---
+  fantasy1_601: {
+    name: 'FANTASY (noel + pekora + marine + flare) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Noel 601', count: 1 },
+      { rarity: 'SR', image: 'Pekora 601', count: 1 },
+      { rarity: 'SR', image: 'Marine 601', count: 1 },
+      { rarity: 'SR', image: 'Flare 601', count: 1 },
+    ],
+  },
+
+  fantasy2_601: {
+    name: 'FANTASY (noel & pekora + marine + flare) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'COL', image: 'Noel & Pekora 601', count: 1 },
+      { rarity: 'SR', image: 'Marine 601', count: 1 },
+      { rarity: 'SR', image: 'Flare 601', count: 1 },
+    ],
+  },
+
+  fantasy3_601: {
+    name: 'FANTASY (noel + PekoMari + flare) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Noel 601', count: 1 },
+      { rarity: 'COL', image: 'PekoMari 601', count: 1 },
+      { rarity: 'SR', image: 'Flare 601', count: 1 },
+    ],
+  },
+
+  fantasy4_601: {
+    name: 'FANTASY (noel + pekora + MariFure) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Noel 601', count: 1 },
+      { rarity: 'SR', image: 'Pekora 601', count: 1 },
+      { rarity: 'COL', image: 'MariFure 601', count: 1 },
+    ],
+  },
+
+  fantasy5_601: {
+    name: 'FANTASY (noel + Pekora, Marine, Flare) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Noel 601', count: 1 },
+      { rarity: 'COL', image: 'Pekora, Marine, Flare 601', count: 1 },
+    ],
+  },
+
+  fantasy6_601: {
+    name: 'FANTASY (Noel, Pekora, Marine + flare) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'COL', image: 'Noel, Pekora, Marine 601', count: 1 },
+      { rarity: 'SR', image: 'Flare 601', count: 1 },
+    ],
+  },
+
+  fantasy7_601: {
+    name: 'FANTASY (noel & pekora + marifure) [601]',
+    rarity: 'COL',
+    image: 'Fantasy 601',
+    stock: -1,
+    requires: [
+      { rarity: 'COL', image: 'Noel & Pekora 601', count: 1 },
+      { rarity: 'COL', image: 'MariFure 601', count: 1 },
+    ],
+  },
+
+  noel_pekora_marine_1_601: {
+  name: 'NOEL, PEKORA, MARINE (noel + pekora + marine) [601]',
+  rarity: 'COL',
+  image: 'Noel, Pekora, Marine 601',
+  stock: -1,
+  requires: [
+    { rarity: 'SR', image: 'Noel 601', count: 1 },
+    { rarity: 'SR', image: 'Pekora 601', count: 1 },
+    { rarity: 'SR', image: 'Marine 601', count: 1 },
+  ],
+},
+
+  noel_pekora_marine_2_601: {
+  name: 'NOEL, PEKORA, MARINE (noel & pekora + marine) [601]',
+  rarity: 'COL',
+  image: 'Noel, Pekora, Marine 601',
+  stock: -1,
+  requires: [
+    { rarity: 'COL', image: 'Noel & Pekora 601', count: 1 },
+    { rarity: 'SR', image: 'Marine 601', count: 1 },
+  ],
+},
+
+  noel_pekora_marine_3_601: {
+  name: 'NOEL, PEKORA, MARINE (noel + PekoMari) [601]',
+  rarity: 'COL',
+  image: 'Noel, Pekora, Marine 601',
+  stock: -1,
+  requires: [
+    { rarity: 'SR', image: 'Noel 601', count: 1 },
+    { rarity: 'COL', image: 'PekoMari 601', count: 1 },
+  ],
+},
+
+  pekora_marine_flare_1_601: {
+  name: 'PEKORA, MARINE, FLARE (pekora + marine + flare) [601]',
+  rarity: 'COL',
+  image: 'Pekora, Marine, Flare 601',
+  stock: -1,
+  requires: [
+    { rarity: 'SR', image: 'Pekora 601', count: 1 },
+    { rarity: 'SR', image: 'Marine 601', count: 1 },
+    { rarity: 'SR', image: 'Flare 601', count: 1 },
+  ],
+},
+
+  pekora_marine_flare_2_601: {
+  name: 'PEKORA, MARINE, FLARE (PekoMari + flare) [601]',
+  rarity: 'COL',
+  image: 'Pekora, Marine, Flare 601',
+  stock: -1,
+  requires: [
+    { rarity: 'COL', image: 'PekoMari 601', count: 1 },
+    { rarity: 'SR', image: 'Flare 601', count: 1 },
+  ],
+},
+
+  pekora_marine_flare_3_601: {
+  name: 'PEKORA, MARINE, FLARE (pekora + MariFure) [601]',
+  rarity: 'COL',
+  image: 'Pekora, Marine, Flare 601',
+  stock: -1,
+  requires: [
+    { rarity: 'SR', image: 'Pekora 601', count: 1 },
+    { rarity: 'COL', image: 'MariFure 601', count: 1 },
+  ],
+},
+
+  marifure_601: {
+    name: 'MARIFURE (Marine + Flare) [601]',
+    rarity: 'COL',
+    image: 'MariFure 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Marine 601', count: 1 },
+      { rarity: 'SR', image: 'Flare 601', count: 1 },
+    ],
+  },
+
+  noel_and_pekora_601: {
+    name: 'NOEL & PEKORA [601]',
+    rarity: 'COL',
+    image: 'Noel & Pekora 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Noel 601', count: 1 },
+      { rarity: 'SR', image: 'Pekora 601', count: 1 },
+    ],
+  },
+
+  pekomari_601: {
+    name: 'PEKOMARI (Pekora + Marine) [601]',
+    rarity: 'COL',
+    image: 'PekoMari 601',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Pekora 601', count: 1 },
+      { rarity: 'SR', image: 'Marine 601', count: 1 },
+    ],
+  },
+
 };
 
 module.exports = FUSION_ITEMS;

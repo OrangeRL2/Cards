@@ -74,17 +74,33 @@ function findArtworkFiles() {
   });
 }
 
-function selectPadoru(rng = Math.random) {
+// In the configured Discord channel only, Fubuki's Padoru X2 has a 50%
+// relative rate boost (0.01% -> 0.015%). The remaining ordinary cards are
+// scaled proportionally so probabilities still sum to exactly 100%.
+const X2_CHANNEL_BOOST_MULTIPLIER = 1.5;
+
+function getXmas2PadoruX2RatePercent(channelId = null, settings = config) {
+  const configuredId = settings?.xmas2PadoruX2BoostChannelId;
+  const boosted = typeof configuredId === 'string' && /^\d{17,20}$/.test(configuredId.trim())
+    && channelId != null && String(channelId) === configuredId.trim();
+  return PADORU_X.ratePercent * (boosted ? X2_CHANNEL_BOOST_MULTIPLIER : 1);
+}
+
+function selectPadoru(rng = Math.random, { channelId = null, settings = config } = {}) {
+  const x2Weight = getXmas2PadoruX2RatePercent(channelId, settings);
+  const ordinaryTotal = TOTAL_WEIGHT - PADORU_X.ratePercent;
+  const ordinaryScale = (TOTAL_WEIGHT - x2Weight) / ordinaryTotal;
   let target = rng() * TOTAL_WEIGHT;
   for (const card of ELIGIBLE_CARDS) {
-    target -= card.weight;
+    const weight = card.name === PADORU_X.name ? x2Weight : card.weight * ordinaryScale;
+    target -= weight;
     if (target < 0) return card;
   }
   return ELIGIBLE_CARDS[ELIGIBLE_CARDS.length - 1];
 }
 
 let warnedArtworkMissing = false;
-function rollXmas2ExtraSlot({ now = new Date(), rng = Math.random, settings = config } = {}) {
+function rollXmas2ExtraSlot({ now = new Date(), rng = Math.random, settings = config, channelId = null } = {}) {
   if (!isXmas2PullActive(now, settings)) return null;
   const chance = getXmas2BonusChance(settings);
   if (chance <= 0 || rng() >= chance) return null;
@@ -102,7 +118,7 @@ function rollXmas2ExtraSlot({ now = new Date(), rng = Math.random, settings = co
   }
   warnedArtworkMissing = false;
 
-  const selected = selectPadoru(rng);
+  const selected = selectPadoru(rng, { channelId, settings });
   const image = art.find(card => card.name === selected.name);
   return {
     rarity: selected.rarity,
@@ -118,5 +134,6 @@ module.exports = {
   getXmas2BonusChance,
   findArtworkFiles,
   selectPadoru,
+  getXmas2PadoruX2RatePercent,
   rollXmas2ExtraSlot,
 };
