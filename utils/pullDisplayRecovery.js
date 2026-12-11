@@ -1,5 +1,7 @@
 'use strict';
 
+const { beginPullFinalReveal } = require('./pullDisplayGuard');
+
 // Display-only rescue path. It never reruns draws, quotas, or card writes.
 function logError(tag, stage, error, interaction) {
   console.error(`[${tag}-display] ${stage} failed`, {
@@ -13,6 +15,9 @@ function logError(tag, stage, error, interaction) {
 }
 
 async function showSavedPull(interaction, imagePayload, textPayload, tag = 'pull') {
+  // All draw/inventory work has finished. From this point the result is
+  // authoritative: stale loading animations must never overwrite it.
+  beginPullFinalReveal(interaction);
   try {
     const message = await interaction.editReply(imagePayload);
     if (!message) throw new Error('editReply did not return a message');

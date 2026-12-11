@@ -8,6 +8,7 @@ const { EmbedBuilder } = require('discord.js');
 // Stage tracking always runs, but routine per-step console logs are off.
 // Set PULL_PROGRESS_VERBOSE=1 when diagnosing a specific problem.
 const VERBOSE_PROGRESS = process.env.PULL_PROGRESS_VERBOSE === '1';
+const PULL_FINAL_STATE = Symbol('pull-final-state');
 
 function isAnimationPayload(payload) {
   const embeds = Array.isArray(payload?.embeds) ? payload.embeds : [];
@@ -32,6 +33,32 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
   let finalEditStartedAt = 0;
   let secTimer = null;
   let noticeShown = false;
+  let finalRevealStarted = false;
+  // Discord must receive edits in the order the command submitted them.
+  // In particular, a delayed GIF / progress notice may not follow a final card result.
+  let lastEdit = Promise.resolve();
+  const orderedEdit = (work) => {
+    const next = lastEdit.catch(() => null).then(work);
+    lastEdit = next.catch(() => null);
+    return next;
+  };
+  const refuseLateAnimation = () => {
+    console.warn(`[${tag}-display] BLOCKED stale loading animation after result began`, {
+      interactionId: interaction?.id || null,
+      userId: interaction?.user?.id || null,
+      channelId: interaction?.channelId || null,
+      stage: stageName,
+      // Keep this diagnostic available only when investigating a reappearance.
+      ...(VERBOSE_PROGRESS ? { stack: new Error().stack } : {}),
+    });
+    return null;
+  };
+  const clearTimers = () => {
+    clearTimeout(warningTimer);
+    clearTimeout(lateNoticeTimer);
+    clearTimeout(diagnosticTimer);
+    clearTimeout(secTimer);
+  };
 
   const trace = (kind, extra = '', force = false) => {
     if (!VERBOSE_PROGRESS && !force) return;
@@ -41,13 +68,13 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
   };
 
   const warning = () => {
-    if (completed || (busyWithFinalEdit && Date.now() - finalEditStartedAt < inflightGraceMs)) return;
+    if (completed || finalRevealStarted || (busyWithFinalEdit && Date.now() - finalEditStartedAt < inflightGraceMs)) return;
     // Multiple calls are serialized to prevent an old notice overwriting a
     // newer saved-card notice.
     const earlier = pendingNotice;
     const run = async () => {
       if (earlier) await earlier.catch(() => null);
-      if (completed || (busyWithFinalEdit && Date.now() - finalEditStartedAt < inflightGraceMs)) return;
+      if (completed || finalRevealStarted || (busyWithFinalEdit && Date.now() - finalEditStartedAt < inflightGraceMs)) return;
       const hasSaved = Array.isArray(savedLines);
       const embed = new EmbedBuilder()
         .setTitle(hasSaved ? '🎴 Cards saved — finishing your pull' : '⏳ Pull still processing')
@@ -55,9 +82,13 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
           ? `Your cards are in your inventory. The final artwork and bonus information are still loading.\n\n${savedLines.join('\n')}`.slice(0, 4096)
           : 'The bot is still processing this pull. Please do not repeat it until you check your inventory and pull balance.');
       try {
-        await sendEdit({ content: null, embeds: [embed], attachments: [], components: [] });
-        noticeShown = true;
-        trace('recovery notice displayed', hasSaved ? '(cards saved)' : '(awaiting completion)', true);
+        await orderedEdit(async () => {
+          if (completed || finalRevealStarted) return null;
+          const result = await sendEdit({ content: null, embeds: [embed], attachments: [], components: [] });
+          noticeShown = true;
+          trace('recovery notice displayed', hasSaved ? '(cards saved)' : '(awaiting completion)', true);
+          return result;
+        });
       } catch (error) {
         console.error(`[${tag}-progress] could not clear loading GIF`, { interaction: interaction.id, stage: stageName, code: error?.code, message: error?.message });
       }
@@ -82,11 +113,11 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
   // Discord confirms a non-loading result, no delayed notice may overwrite it.
   interaction.editReply = async function guardedEditReply(payload, ...args) {
     const animated = isAnimationPayload(payload);
+    if (animated && finalRevealStarted) return refuseLateAnimation();
     if (animated && /^[!?]{6,}$/.test(String((payload.embeds?.[0]?.toJSON?.() || payload.embeds?.[0])?.title || '').replace(/\*/g, ''))) {
-      // A special SEC animation can start long after the original GIF was
-      // cleared, so it needs its own recovery timer.
+      // SEC animation remains allowed until the *actual* final result begins.
       clearTimeout(secTimer);
-      secTimer = setTimeout(() => { if (!completed) void warning(); }, secWarningAfterMs);
+      secTimer = setTimeout(() => { if (!completed && !finalRevealStarted) void warning(); }, secWarningAfterMs);
       secTimer.unref?.();
     }
     if (!animated) {
@@ -95,13 +126,15 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
       if (pendingNotice) await pendingNotice.catch(() => null);
     }
     try {
-      const message = await sendEdit(payload, ...args);
-      if (!animated) {
+      const message = await orderedEdit(() => {
+        // Re-check inside the queue: the final result might have started while
+        // an older loading update was waiting for an image/edit request.
+        if (animated && finalRevealStarted) return refuseLateAnimation();
+        return sendEdit(payload, ...args);
+      });
+      if (!animated && message) {
         completed = true;
-        clearTimeout(warningTimer);
-        clearTimeout(lateNoticeTimer);
-        clearTimeout(diagnosticTimer);
-        clearTimeout(secTimer);
+        clearTimers();
         trace('reply updated');
       }
       return message;
@@ -109,6 +142,14 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
       if (!animated) busyWithFinalEdit = false;
       throw error;
     }
+  };
+
+  // Called by showSavedPull() immediately before sending the actual card result.
+  // Intermediate warning texts and SEC pre-reveals do not count as final.
+  interaction[PULL_FINAL_STATE] = () => {
+    finalRevealStarted = true;
+    clearTimers();
+    trace('final card reveal started');
   };
 
   return {
@@ -130,4 +171,8 @@ function startPullDisplayGuard(interaction, tag = 'pull', {
   };
 }
 
-module.exports = { startPullDisplayGuard, isAnimationPayload };
+function beginPullFinalReveal(interaction) {
+  interaction?.[PULL_FINAL_STATE]?.();
+}
+
+module.exports = { startPullDisplayGuard, isAnimationPayload, beginPullFinalReveal };
