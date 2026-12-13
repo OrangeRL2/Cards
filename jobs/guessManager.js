@@ -31,7 +31,6 @@ const STAGE_SECONDS = Object.freeze({ 1: 1, 2: 3, 3: 5, 4: 8 });
 const MAX_MUSIC_STAGE = 4;
 const MAX_TEXT_HINTS = 3;
 const HINT_COOLDOWN_MS = 2000;
-const COUNTDOWN_STEP_SECONDS = 5;
 const HINT_UNLOCK_SECONDS = Object.freeze([10, 20, 30]);
 const DAILY_REWARD_LIMIT = 2;
 const MAX_AUTO_ATTEMPTS_PER_ROUND = 3;
@@ -95,14 +94,12 @@ function timeReply(round) {
   return `${round.kind === 'personal' ? 'Your personal guess' : 'This guess'} has **${seconds} ${seconds === 1 ? 'second' : 'seconds'} remaining.**`;
 }
 
-function timerField(round, seconds, finalState = null) {
-  if (finalState) return { name: 'Time remaining', value: finalState };
-  const total = roundDurationSeconds(round);
-  const blocks = Math.ceil(10 * seconds / total);
-  const elapsed = total - seconds;
-  const hintStatus = HINT_UNLOCK_SECONDS.map((gate, i) =>
-    `Hint ${i + 1}: ${elapsed >= gate ? 'Available' : `${gate - elapsed}s`}`);
-  return { name: 'Time remaining', value: `**${seconds} / ${total}s**\n${'■'.repeat(blocks)}${'□'.repeat(10 - blocks)}\n${hintStatus.join(' | ')}` };
+function timerField(round, finalState = null) {
+  if (finalState) return { name: 'Timer', value: finalState };
+  if (Number.isFinite(round.discordDeadlineSeconds)) {
+    return { name: 'Time remaining', value: `Ends <t:${round.discordDeadlineSeconds}:R>` };
+  }
+  return { name: 'Time remaining', value: `**${roundDurationSeconds(round)} seconds** at start. Use \`-time\` for the exact countdown.` };
 }
 
 function startRoundClock(round, message, editMessage = null) {
@@ -110,39 +107,36 @@ function startRoundClock(round, message, editMessage = null) {
   round.clockStartedAt = performance.now();
   round.timerMessage = message;
   round.editTimerMessage = editMessage || (message?.edit ? payload => message.edit(payload) : null);
-  round.lastCountdownStep = 0;
+  // A deferred interaction's original message can predate the challenge by
+  // several seconds. Its edit timestamp, not its creation time, is the anchor.
+  const publishedAt = editMessage ? message?.editedTimestamp : message?.createdTimestamp;
+  if (Number.isFinite(publishedAt) && publishedAt > 0) {
+    round.discordDeadlineSeconds = Math.ceil((publishedAt + roundDurationSeconds(round) * 1000) / 1000);
+  }
 }
 
-// Serialize edits: a slow in-flight update must not overwrite the final state.
-function editCountdown(round, seconds, finalState = null) {
+// Only two edits per timed round: publish the native timestamp, then close it.
+// Serialize them so a slow initial edit cannot overwrite the final state.
+function editCountdown(round, finalState = null) {
   if (!round.editTimerMessage || !round.timerEmbed || roundDurationSeconds(round) === null) return;
-  if (finalState) {
-    if (round.countdownClosed) return;
-    round.countdownClosed = true;
-  } else if (round.countdownClosed || round.countdownBusy) return;
-  round.countdownBusy = true;
+  if (round.countdownClosed) return;
+  if (finalState) round.countdownClosed = true;
+  else {
+    if (round.countdownPublished || !Number.isFinite(round.discordDeadlineSeconds)) return;
+    round.countdownPublished = true;
+  }
   round.countdownEdit = Promise.resolve(round.countdownEdit).catch(() => {}).then(async () => {
     if (!finalState && (!roundIsActive(round) || round.countdownClosed)) return;
-    const embed = new EmbedBuilder(round.timerEmbed.toJSON()).setFields(timerField(round, seconds, finalState));
+    const embed = new EmbedBuilder(round.timerEmbed.toJSON()).setFields(timerField(round, finalState));
     // Edit only the embed; keep the original image/audio attachments intact.
     await round.editTimerMessage({ embeds: [embed], allowedMentions: { parse: [] } });
-  }).catch(err => console.warn('[guess] countdown edit failed:', err.message)).finally(() => {
-    round.countdownBusy = false;
-  });
-}
-
-function refreshCountdown(round) {
-  if (round.countdownClosed || round.countdownBusy || !roundIsActive(round)) return;
-  const step = Math.floor(elapsedRoundMs(round) / (COUNTDOWN_STEP_SECONDS * 1000));
-  if (step <= (round.lastCountdownStep || 0)) return;
-  round.lastCountdownStep = step;
-  editCountdown(round, Math.ceil(remainingRoundMs(round) / 1000));
+  }).catch(err => console.warn('[guess] countdown edit failed:', err.message));
 }
 
 function closeCountdown(round, reason) {
-  const text = reason === 'timeout' ? '**0s — Time up**'
+  const text = reason === 'timeout' ? '**Time up**'
     : reason === 'correct' ? '**Challenge solved**' : '**Challenge ended**';
-  editCountdown(round, 0, text);
+  editCountdown(round, text);
 }
 
 function randomChoice(arr) {
@@ -330,7 +324,7 @@ function challengePayload(round) {
     if (round.mode !== 'song') embed.setImage(`attachment://${round.mediaName}`);
   }
   if (roundDurationSeconds(round) !== null) {
-    embed.addFields(timerField(round, timeout));
+    embed.addFields(timerField(round));
     round.timerEmbed = embed;
   }
   return { embeds: [embed], files, allowedMentions: { parse: [] } };
@@ -357,6 +351,7 @@ async function sendManual(interaction, mode) {
     startRoundClock(round, msg, payload => interaction.editReply(payload));
     // Practice/manual rounds cannot consume a reward-challenge buff.
     activeRounds.set(channelId, round);
+    editCountdown(round);
     return { success: true, round };
   } catch (err) {
     console.error('[guess] manual start failed:', err);
@@ -457,6 +452,7 @@ async function startPersonalGuess(interaction, mode = 'random') {
     startRoundClock(round, msg, payload => interaction.editReply(payload));
     round.messageId = msg?.id || null;
     activePersonalRounds.set(userId, round);
+    editCountdown(round);
     console.log(`[guess] personal ${round.mode} challenge started for ${userId} in ${round.channelId} (${unlimited ? 'unlimited' : charged === 'bonus' ? 'bonus summon' : `${usage.summons}/${PERSONAL_DAILY_SUMMONS}`})`);
     // Server console only: mirror the debug answer shown for automatic reward guesses.
     console.log(`[guess-debug] ANSWER: ${round.answerName} (${round.answerId}) | mode=${round.mode} | channel=${round.channelId}${variant ? ` | selected=${variant}` : ''}`);
@@ -806,6 +802,7 @@ async function startManualFromButton(interaction, mode) {
     startRoundClock(round, msg);
     // Practice/manual rounds cannot consume a reward-challenge buff.
     activeRounds.set(channelId, round);
+    editCountdown(round);
   } catch (err) {
     console.error('[guess] play-again start failed:', err);
     await interaction.followUp({ content: `Couldn't start that round: ${err.message}`, ephemeral: true }).catch(() => {});
@@ -1385,7 +1382,7 @@ async function sweepTimeouts() {
       tasks.push(round.kind === 'personal'
         ? completePersonalRound(round, channel, 'timeout')
         : endManualRound(round, channel, null, 'timeout'));
-    } else refreshCountdown(round);
+    }
   }
   const results = await Promise.allSettled(tasks);
   for (const result of results) {
