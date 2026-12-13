@@ -91,7 +91,11 @@ function timeReply(round) {
   if (round.kind === 'auto') return 'This reward challenge has no time limit.';
   const seconds = Math.ceil(remainingRoundMs(round) / 1000);
   if (!seconds) return 'Time is up.';
-  return `${round.kind === 'personal' ? 'Your personal guess' : 'This guess'} has **${seconds} ${seconds === 1 ? 'second' : 'seconds'} remaining.**`;
+  const label = round.kind === 'personal' ? 'Your personal guess' : 'This guess';
+  if (Number.isFinite(round.discordDeadlineSeconds)) {
+    return `${label} ends <t:${round.discordDeadlineSeconds}:R>.`;
+  }
+  return `${label} has **${seconds} ${seconds === 1 ? 'second' : 'seconds'} remaining.**`;
 }
 
 function timerField(round, finalState = null) {
@@ -103,15 +107,27 @@ function timerField(round, finalState = null) {
 }
 
 function startRoundClock(round, message, editMessage = null) {
-  round.startedAt = Date.now();
-  round.clockStartedAt = performance.now();
+  const wallNow = Date.now();
+  const monoNow = performance.now();
   round.timerMessage = message;
   round.editTimerMessage = editMessage || (message?.edit ? payload => message.edit(payload) : null);
-  // A deferred interaction's original message can predate the challenge by
-  // several seconds. Its edit timestamp, not its creation time, is the anchor.
+  // For deferred interactions the original message may be a loading placeholder.
+  // Anchor to the edit that publishes the actual challenge, or use receipt time
+  // if Discord does not provide an edit timestamp. Never use the placeholder.
   const publishedAt = editMessage ? message?.editedTimestamp : message?.createdTimestamp;
-  if (Number.isFinite(publishedAt) && publishedAt > 0) {
-    round.discordDeadlineSeconds = Math.ceil((publishedAt + roundDurationSeconds(round) * 1000) / 1000);
+  const validPublication = Number.isFinite(publishedAt) && publishedAt > 0;
+  const start = validPublication ? Math.min(publishedAt, wallNow) : wallNow;
+  const publicationAgeMs = wallNow - start;
+  round.startedAt = start;
+  // Convert the publication instant to the monotonic clock once. Later wall
+  // clock changes cannot move gameplay deadlines or hint unlocks.
+  round.clockStartedAt = monoNow - publicationAgeMs;
+  const duration = roundDurationSeconds(round);
+  if (duration !== null) {
+    // Discord timestamps only support whole seconds. Nearest-second rounding
+    // keeps the display within 0.5s of the exact deadline before client latency.
+    round.discordDeadlineSeconds = Math.round((start + duration * 1000) / 1000);
+    console.log(`[guess-debug] CLOCK START | kind=${round.kind} | mode=${round.mode} | publicationToReceiptMs=${validPublication ? wallNow - publishedAt : 'unavailable'} | durationMs=${duration * 1000} | discordDeadlineSeconds=${round.discordDeadlineSeconds}`);
   }
 }
 
