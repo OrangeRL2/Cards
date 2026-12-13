@@ -6,6 +6,7 @@ const {
   ButtonStyle,
 } = require('discord.js');
 const crypto = require('node:crypto');
+const { performance } = require('node:perf_hooks');
 
 const config = require('../config.json');
 const User = require('../models/User');
@@ -30,6 +31,7 @@ const STAGE_SECONDS = Object.freeze({ 1: 1, 2: 3, 3: 5, 4: 8 });
 const MAX_MUSIC_STAGE = 4;
 const MAX_TEXT_HINTS = 3;
 const HINT_COOLDOWN_MS = 2000;
+const COUNTDOWN_STEP_SECONDS = 5;
 const HINT_UNLOCK_SECONDS = Object.freeze([10, 20, 30]);
 const DAILY_REWARD_LIMIT = 2;
 const MAX_AUTO_ATTEMPTS_PER_ROUND = 3;
@@ -59,6 +61,89 @@ let timeoutInterval = null;
 let autoTimer = null;
 let nextAutoAt = null;
 let started = false;
+
+// Gameplay uses a monotonic clock. Wall-clock timestamps are only for DB/logs.
+function roundDurationSeconds(round) {
+  return round.kind === 'personal' ? PERSONAL_SECONDS
+    : round.kind === 'manual' ? (MODE_TIME_SECONDS[round.mode] || 60) : null;
+}
+
+function elapsedRoundMs(round) {
+  return Math.max(0, Number.isFinite(round.clockStartedAt)
+    ? performance.now() - round.clockStartedAt : Date.now() - round.startedAt);
+}
+
+function remainingRoundMs(round) {
+  const seconds = roundDurationSeconds(round);
+  return seconds === null ? Infinity : Math.max(0, seconds * 1000 - elapsedRoundMs(round));
+}
+
+function roundExpired(round) {
+  return remainingRoundMs(round) <= 0;
+}
+
+function roundIsActive(round) {
+  return round.kind === 'personal'
+    ? activePersonalRounds.get(String(round.starterId)) === round
+    : activeRounds.get(String(round.channelId)) === round;
+}
+
+function timeReply(round) {
+  if (round.kind === 'auto') return 'This reward challenge has no time limit.';
+  const seconds = Math.ceil(remainingRoundMs(round) / 1000);
+  if (!seconds) return 'Time is up.';
+  return `${round.kind === 'personal' ? 'Your personal guess' : 'This guess'} has **${seconds} ${seconds === 1 ? 'second' : 'seconds'} remaining.**`;
+}
+
+function timerField(round, seconds, finalState = null) {
+  if (finalState) return { name: 'Time remaining', value: finalState };
+  const total = roundDurationSeconds(round);
+  const blocks = Math.ceil(10 * seconds / total);
+  const elapsed = total - seconds;
+  const hintStatus = HINT_UNLOCK_SECONDS.map((gate, i) =>
+    `Hint ${i + 1}: ${elapsed >= gate ? 'Available' : `${gate - elapsed}s`}`);
+  return { name: 'Time remaining', value: `**${seconds} / ${total}s**\n${'■'.repeat(blocks)}${'□'.repeat(10 - blocks)}\n${hintStatus.join(' | ')}` };
+}
+
+function startRoundClock(round, message, editMessage = null) {
+  round.startedAt = Date.now();
+  round.clockStartedAt = performance.now();
+  round.timerMessage = message;
+  round.editTimerMessage = editMessage || (message?.edit ? payload => message.edit(payload) : null);
+  round.lastCountdownStep = 0;
+}
+
+// Serialize edits: a slow in-flight update must not overwrite the final state.
+function editCountdown(round, seconds, finalState = null) {
+  if (!round.editTimerMessage || !round.timerEmbed || roundDurationSeconds(round) === null) return;
+  if (finalState) {
+    if (round.countdownClosed) return;
+    round.countdownClosed = true;
+  } else if (round.countdownClosed || round.countdownBusy) return;
+  round.countdownBusy = true;
+  round.countdownEdit = Promise.resolve(round.countdownEdit).catch(() => {}).then(async () => {
+    if (!finalState && (!roundIsActive(round) || round.countdownClosed)) return;
+    const embed = new EmbedBuilder(round.timerEmbed.toJSON()).setFields(timerField(round, seconds, finalState));
+    // Edit only the embed; keep the original image/audio attachments intact.
+    await round.editTimerMessage({ embeds: [embed], allowedMentions: { parse: [] } });
+  }).catch(err => console.warn('[guess] countdown edit failed:', err.message)).finally(() => {
+    round.countdownBusy = false;
+  });
+}
+
+function refreshCountdown(round) {
+  if (round.countdownClosed || round.countdownBusy || !roundIsActive(round)) return;
+  const step = Math.floor(elapsedRoundMs(round) / (COUNTDOWN_STEP_SECONDS * 1000));
+  if (step <= (round.lastCountdownStep || 0)) return;
+  round.lastCountdownStep = step;
+  editCountdown(round, Math.ceil(remainingRoundMs(round) / 1000));
+}
+
+function closeCountdown(round, reason) {
+  const text = reason === 'timeout' ? '**0s — Time up**'
+    : reason === 'correct' ? '**Challenge solved**' : '**Challenge ended**';
+  editCountdown(round, 0, text);
+}
 
 function randomChoice(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -244,6 +329,10 @@ function challengePayload(round) {
     files.push(new AttachmentBuilder(round.media, { name: round.mediaName }));
     if (round.mode !== 'song') embed.setImage(`attachment://${round.mediaName}`);
   }
+  if (roundDurationSeconds(round) !== null) {
+    embed.addFields(timerField(round, timeout));
+    round.timerEmbed = embed;
+  }
   return { embeds: [embed], files, allowedMentions: { parse: [] } };
 }
 
@@ -265,6 +354,7 @@ async function sendManual(interaction, mode) {
     round.guildId = interaction.guildId;
     const msg = await interaction.editReply(challengePayload(round));
     round.messageId = msg?.id || null;
+    startRoundClock(round, msg, payload => interaction.editReply(payload));
     // Practice/manual rounds cannot consume a reward-challenge buff.
     activeRounds.set(channelId, round);
     return { success: true, round };
@@ -363,9 +453,8 @@ async function startPersonalGuess(interaction, mode = 'random') {
     }
     round.channelId = String(interaction.channelId);
     round.guildId = String(interaction.guildId);
-    round.startedAt = Date.now();
     const msg = await interaction.editReply(challengePayload(round));
-    round.startedAt = Date.now();
+    startRoundClock(round, msg, payload => interaction.editReply(payload));
     round.messageId = msg?.id || null;
     activePersonalRounds.set(userId, round);
     console.log(`[guess] personal ${round.mode} challenge started for ${userId} in ${round.channelId} (${unlimited ? 'unlimited' : charged === 'bonus' ? 'bonus summon' : `${usage.summons}/${PERSONAL_DAILY_SUMMONS}`})`);
@@ -386,13 +475,14 @@ async function completePersonalRound(round, channel, reason, winnerMessage = nul
   if (!round || activePersonalRounds.get(String(round.starterId)) !== round) return;
   activePersonalRounds.delete(String(round.starterId));
   round.resolving = true;
+  closeCountdown(round, reason);
   if (reason === 'timeout') {
     const deadline = round.startedAt + PERSONAL_SECONDS * 1000;
     const last = round.lastAnswerAttempt;
     const lastGuess = last ? JSON.stringify(last.text) : '(none)';
     const createdDelta = last ? `${last.createdAt - deadline}ms` : 'n/a';
     const handledDelta = last ? `${last.handledAt - deadline}ms` : 'n/a';
-    console.log(`[guess-debug] PERSONAL TIMEOUT | user=${round.starterId} | mode=${round.mode} | channel=${round.channelId} | answer=${JSON.stringify(round.answerName)} (${round.answerId}) | wrongs=${Number(round.personalWrongs || 0)} | lastGuess=${lastGuess} | lastGuessCreatedVsDeadline=${createdDelta} | lastGuessHandledVsDeadline=${handledDelta} | timeoutLoggedVsDeadline=${Date.now() - deadline}ms`);
+    console.log(`[guess-debug] PERSONAL TIMEOUT | user=${round.starterId} | mode=${round.mode} | channel=${round.channelId} | answer=${JSON.stringify(round.answerName)} (${round.answerId}) | wrongs=${Number(round.personalWrongs || 0)} | lastGuess=${lastGuess} | lastGuessCreatedVsDeadline=${createdDelta} | lastGuessHandledVsDeadline=${handledDelta} | timeoutLoggedVsDeadline=${Date.now() - deadline}ms | elapsedMonotonicMs=${Math.round(elapsedRoundMs(round))} | lastGuessRemainingMs=${last ? Math.round(last.remainingMs) : 'n/a'}`);
   }
   let reward = null;
   let rewardError = null;
@@ -430,6 +520,7 @@ async function completePersonalRound(round, channel, reason, winnerMessage = nul
     title: titles[reason] || 'Personal Guess Ended', description,
     color: reason === 'correct' ? 0x57f287 : 0xed4245, reward,
   });
+  if (!winnerMessage && !channel && managerClient) channel = await resolveTextChannel(managerClient, round.channelId);
   const responder = winnerMessage || channel;
   const send = winnerMessage ? responder.reply.bind(responder) : responder?.send?.bind(responder);
   if (send) await send(await optimizedInteractionPayload({ embeds: [embed], allowedMentions: { parse: [] } })).catch(() => {});
@@ -447,15 +538,15 @@ async function handlePersonalMessage(message, round, content) {
       text: content,
       createdAt: Number(message.createdTimestamp) || handledAt,
       handledAt,
+      remainingMs: remainingRoundMs(round),
     };
   }
-  if (Date.now() >= round.startedAt + PERSONAL_SECONDS * 1000) {
+  if (roundExpired(round)) {
     await completePersonalRound(round, message.channel, 'timeout');
     return;
   }
   if (command === 'time') {
-    const expires = Math.floor((round.startedAt + PERSONAL_SECONDS * 1000) / 1000);
-    await message.reply({ content: `Your personal guess ends <t:${expires}:R>.`, allowedMentions: { parse: [] } });
+    await message.reply({ content: timeReply(round), allowedMentions: { parse: [] } });
     return;
   }
   if (command === 'hint') {
@@ -464,13 +555,13 @@ async function handlePersonalMessage(message, round, content) {
       // A song hint requires an audio conversion. The round might end while
       // that is running; never send a hint after it has closed or timed out.
       if (activePersonalRounds.get(String(round.starterId)) !== round || round.resolving) return;
-      if (Date.now() >= round.startedAt + PERSONAL_SECONDS * 1000) {
+      if (roundExpired(round)) {
         await completePersonalRound(round, message.channel, 'timeout');
         return;
       }
       await message.reply({ ...hint, allowedMentions: { parse: [] } });
     } catch (err) {
-      await message.reply({ content: `Couldn't generate the hint: ${err.message}`, allowedMentions: { parse: [] } }).catch(() => {});
+      if (roundIsActive(round) && !roundExpired(round)) await message.reply({ content: `Couldn't generate the hint: ${err.message}`, allowedMentions: { parse: [] } }).catch(() => {});
     }
     return;
   }
@@ -481,6 +572,7 @@ async function handlePersonalMessage(message, round, content) {
   round.resolving = true;
   try {
     const data = await holo.getData();
+    if (!roundIsActive(round)) return;
     const collection = round.mode === 'holomem' ? data.holomems : data.songs;
     const hit = round.mode === 'holomem'
       ? bestMatch(content, collection || [], h => [h.name, h.shortName, h.id], 80)
@@ -490,6 +582,10 @@ async function handlePersonalMessage(message, round, content) {
       return;
     }
     round.personalWrongs = Number(round.personalWrongs || 0) + 1;
+    if (roundExpired(round)) {
+      await completePersonalRound(round, message.channel, 'timeout');
+      return;
+    }
     const wrongs = round.personalWrongs;
     const limitNotice = wrongs === 1
       ? 'Signed 5★ rewards are no longer possible.'
@@ -504,7 +600,10 @@ async function handlePersonalMessage(message, round, content) {
     console.error('[guess] personal answer failed:', err);
     await message.reply({ content: 'Could not check that answer. Please try again.', allowedMentions: { parse: [] } }).catch(() => {});
   } finally {
-    if (activePersonalRounds.get(String(round.starterId)) === round) round.resolving = false;
+    if (roundIsActive(round)) {
+      round.resolving = false;
+      if (roundExpired(round)) await completePersonalRound(round, message.channel, 'timeout');
+    }
   }
 }
 
@@ -704,6 +803,7 @@ async function startManualFromButton(interaction, mode) {
     round.guildId = interaction.guildId;
     const msg = await interaction.channel.send(challengePayload(round));
     round.messageId = msg?.id || null;
+    startRoundClock(round, msg);
     // Practice/manual rounds cannot consume a reward-challenge buff.
     activeRounds.set(channelId, round);
   } catch (err) {
@@ -735,7 +835,8 @@ async function handleGuessInteraction(interaction) {
 }
 
 async function correctAnswer(message, round) {
-  if (round.resolving) return;
+  if (round.resolving || !roundIsActive(round)) return;
+  if (roundExpired(round)) return endManualRound(round, message.channel, null, 'timeout');
   round.resolving = true;
 
   if (round.kind === 'auto') {
@@ -778,6 +879,8 @@ async function correctAnswer(message, round) {
   }
 
   activeRounds.delete(round.channelId);
+  closeCountdown(round, 'correct');
+  const answerElapsedSeconds = (elapsedRoundMs(round) / 1000).toFixed(2);
   let manualReward = null;
   let manualRewardError = null;
   const manualHalDeath = (await halEvent.getEffect(message.author.id))?.number === 13;
@@ -790,7 +893,7 @@ async function correctAnswer(message, round) {
       console.error('[guess] buffed manual reward failed:', err);
     }
   }
-  const seconds = ((Date.now() - round.startedAt) / 1000).toFixed(2);
+  const seconds = answerElapsedSeconds;
   const extra = round.mode === 'holomem' && round.meta.cardName ? `\n**Card:** ${round.meta.cardName}` : '';
   const embed = revealEmbed(round, {
     title: '✅ Correct!',
@@ -824,6 +927,8 @@ async function wrongGuess(message, round, label) {
 
 async function processGuess(message, round, content) {
   const data = await holo.getData();
+  if (!roundIsActive(round) || round.resolving) return;
+  if (roundExpired(round)) return endManualRound(round, message.channel, null, 'timeout');
   if (round.mode === 'holomem') {
     const hit = bestMatch(content, data.holomems || [], h => [h.name, h.shortName, h.id], 80);
     if (!hit) {
@@ -849,7 +954,12 @@ function giveupGateSeconds(round) {
 }
 
 async function endManualRound(round, channel, enderId, reason = 'ended') {
+  if (!roundIsActive(round) || round.resolving) return;
+  round.resolving = true;
   activeRounds.delete(round.channelId);
+  closeCountdown(round, reason);
+  if (!channel && managerClient) channel = await resolveTextChannel(managerClient, round.channelId);
+  if (!channel) return;
   const title = reason === 'timeout' ? '⏰ Failed' : '🛑 Guess Ended';
   const description = reason === 'timeout'
     ? `Time ran out. The correct answer was **${round.answerName}**.`
@@ -867,7 +977,7 @@ async function hintForRound(round) {
   if (round.kind !== 'manual' && round.kind !== 'personal') {
     return { content: 'Hints are disabled for rewarded random challenges.' };
   }
-  const now = Date.now();
+  const now = Number.isFinite(round.clockStartedAt) ? performance.now() : Date.now();
   const stage = round.mode === 'song'
     ? Number(round.meta.musicStage || 1)
     : Number(round.hintStage || 0) + 1;
@@ -877,12 +987,12 @@ async function hintForRound(round) {
   // A hint is determined by its stage, not by how many times -hint is spammed.
   // On a personal 60-second round this leaves just 30 seconds with all hints.
   const neededMs = HINT_UNLOCK_SECONDS[stage - 1] * 1000;
-  const elapsedMs = Math.max(0, now - Number(round.startedAt || now));
+  const elapsedMs = elapsedRoundMs(round);
   if (elapsedMs < neededMs) {
     const remaining = Math.ceil((neededMs - elapsedMs) / 1000);
     return { content: `Hint ${stage}/3 unlocks in **${remaining} ${remaining === 1 ? 'second' : 'seconds'}** (at ${HINT_UNLOCK_SECONDS[stage - 1]}s).` };
   }
-  if (now - round.lastHintAt < HINT_COOLDOWN_MS) {
+  if (round.lastHintAt && now - round.lastHintAt < HINT_COOLDOWN_MS) {
     return { content: 'Please wait a moment before the next hint.' };
   }
   if (round.hintPending) return { content: 'A hint is already being prepared.' };
@@ -893,7 +1003,7 @@ async function hintForRound(round) {
       const clip = await clipMp3(round.meta.audioFull, round.meta.window, STAGE_SECONDS[next]);
       round.meta.musicStage = next;
       round.media = clip;
-      round.lastHintAt = Date.now();
+      round.lastHintAt = Number.isFinite(round.clockStartedAt) ? performance.now() : Date.now();
       return {
         embeds: [new EmbedBuilder().setTitle(`Guess Hint — Stage ${stage}/3`)
           .setDescription(`Here's **${STAGE_SECONDS[next]}s** of the same song section.`).setColor(0xfee75c)],
@@ -931,7 +1041,7 @@ async function hintForRound(round) {
       }
     }
     round.hintStage = stage;
-    round.lastHintAt = Date.now();
+    round.lastHintAt = Number.isFinite(round.clockStartedAt) ? performance.now() : Date.now();
     return {
       embeds: [new EmbedBuilder().setTitle(`Guess Hint — Stage ${stage}/3`)
         .setDescription(lines.join('\n')).setColor(0xfee75c)],
@@ -945,13 +1055,15 @@ async function hintForRound(round) {
 async function handleControlMessage(message, round, command) {
   if (command === 'time') {
     if (round.kind === 'auto') return message.reply({ content: 'This reward challenge has no time limit.', allowedMentions: { parse: [] } });
-    const end = Math.floor((round.startedAt + MODE_TIME_SECONDS[round.mode] * 1000) / 1000);
-    return message.reply({ content: `This guess ends <t:${end}:R>.`, allowedMentions: { parse: [] } });
+    return message.reply({ content: timeReply(round), allowedMentions: { parse: [] } });
   }
 
   if (command === 'hint') {
     try {
-      return message.reply({ ...(await hintForRound(round)), allowedMentions: { parse: [] } });
+      const hint = await hintForRound(round);
+      if (!roundIsActive(round) || round.resolving) return;
+      if (roundExpired(round)) return endManualRound(round, message.channel, null, 'timeout');
+      return message.reply({ ...hint, allowedMentions: { parse: [] } });
     } catch (err) {
       return message.reply({ content: `Couldn't generate the hint: ${err.message}`, allowedMentions: { parse: [] } });
     }
@@ -963,7 +1075,7 @@ async function handleControlMessage(message, round, command) {
       if (!round.guessers.has(String(message.author.id))) {
         return message.reply({ content: 'You must make at least one guess before giving up.', allowedMentions: { parse: [] } });
       }
-      const remaining = giveupGateSeconds(round) - (Date.now() - round.startedAt) / 1000;
+      const remaining = giveupGateSeconds(round) - elapsedRoundMs(round) / 1000;
       if (remaining > 0) {
         return message.reply({ content: `Cannot end the guess for another \`${Math.round(remaining)}\` seconds.`, allowedMentions: { parse: [] } });
       }
@@ -1076,6 +1188,11 @@ async function handleMessage(message) {
   }
   const round = activeRounds.get(String(message.channel.id));
   if (!round) return false;
+  if (round.resolving) return true;
+  if (roundExpired(round)) {
+    await endManualRound(round, message.channel, null, 'timeout');
+    return true;
+  }
   const content = message.content.slice(GUESS_PREFIX.length).trim();
   if (!content) return true;
   const command = content.toLowerCase().replace(/\s+/g, '');
@@ -1136,7 +1253,7 @@ async function slashHint(interaction) {
     if (personal.resolving) {
       return interaction.reply({ content: 'Your personal guess is already finishing.', ephemeral: true });
     }
-    if (Date.now() >= personal.startedAt + PERSONAL_SECONDS * 1000) {
+    if (roundExpired(personal)) {
       await completePersonalRound(personal, interaction.channel, 'timeout');
       return interaction.reply({ content: 'Your personal guess has ended.', ephemeral: true });
     }
@@ -1145,7 +1262,7 @@ async function slashHint(interaction) {
     try {
       const hint = await hintForRound(personal);
       if (activePersonalRounds.get(userId) !== personal || personal.resolving ||
-          Date.now() >= personal.startedAt + PERSONAL_SECONDS * 1000) {
+          roundExpired(personal)) {
         if (activePersonalRounds.get(userId) === personal && !personal.resolving) {
           await completePersonalRound(personal, interaction.channel, 'timeout');
         }
@@ -1160,33 +1277,59 @@ async function slashHint(interaction) {
   // Keep the existing manual and automatic Guess /guess hint behavior intact.
   const round = activeRounds.get(String(interaction.channelId));
   if (!round) return interaction.reply({ content: "There's no active round here.", ephemeral: true });
+  if (round.resolving) return interaction.reply({ content: "This guess is already finishing.", ephemeral: true });
   try {
-    await interaction.reply({ ...(await hintForRound(round)), allowedMentions: { parse: [] } });
+    if (roundExpired(round)) {
+      await endManualRound(round, interaction.channel, null, 'timeout');
+      return interaction.reply({ content: 'This guess has ended.', ephemeral: true });
+    }
+    const hint = await hintForRound(round);
+    if (!roundIsActive(round) || round.resolving || roundExpired(round)) {
+      if (roundIsActive(round) && !round.resolving) await endManualRound(round, interaction.channel, null, 'timeout');
+      return interaction.reply({ content: 'This guess has ended.', ephemeral: true });
+    }
+    await interaction.reply({ ...hint, allowedMentions: { parse: [] } });
   } catch (err) {
     await interaction.reply({ content: `Couldn't generate the hint: ${err.message}`, ephemeral: true });
   }
 }
 
+function interactionRound(interaction) {
+  const personal = activePersonalRounds.get(String(interaction.user.id));
+  return personal && String(personal.channelId) === String(interaction.channelId)
+    ? personal : activeRounds.get(String(interaction.channelId));
+}
+
 async function slashTime(interaction) {
-  const round = activeRounds.get(String(interaction.channelId));
+  const round = interactionRound(interaction);
   if (!round) return interaction.reply({ content: "There's no active round here.", ephemeral: true });
-  if (round.kind === 'auto') return interaction.reply({ content: 'This reward challenge has no time limit.' });
-  const end = Math.floor((round.startedAt + MODE_TIME_SECONDS[round.mode] * 1000) / 1000);
-  return interaction.reply({ content: `This guess ends <t:${end}:R>.` });
+  if (roundExpired(round) && !round.resolving) {
+    if (round.kind === 'personal') await completePersonalRound(round, interaction.channel, 'timeout');
+    else await endManualRound(round, interaction.channel, null, 'timeout');
+  }
+  return interaction.reply({ content: timeReply(round) });
 }
 
 async function slashEnd(interaction) {
-  const round = activeRounds.get(String(interaction.channelId));
+  const round = interactionRound(interaction);
   if (!round) return interaction.reply({ content: "There's no active round here.", ephemeral: true });
   if (round.kind === 'auto') return interaction.reply({ content: 'Reward challenges cannot be ended by players.', ephemeral: true });
+  if (round.resolving) return interaction.reply({ content: 'This guess is already finishing.', ephemeral: true });
+  if (roundExpired(round)) {
+    if (round.kind === 'personal') await completePersonalRound(round, interaction.channel, 'timeout');
+    else await endManualRound(round, interaction.channel, null, 'timeout');
+    return interaction.reply({ content: 'Time is up.', ephemeral: true });
+  }
   const userId = String(interaction.user.id);
   if (userId !== String(round.starterId)) {
     if (!round.guessers.has(userId)) return interaction.reply({ content: 'You must make at least one guess before giving up.', ephemeral: true });
-    const remaining = giveupGateSeconds(round) - (Date.now() - round.startedAt) / 1000;
+    const remaining = giveupGateSeconds(round) - elapsedRoundMs(round) / 1000;
     if (remaining > 0) return interaction.reply({ content: `Cannot end the guess for another \`${Math.round(remaining)}\` seconds.`, ephemeral: true });
   }
   await interaction.deferReply({ ephemeral: true });
-  await endManualRound(round, interaction.channel, userId, 'ended');
+  if (round.kind === 'personal') {
+    if (roundIsActive(round) && !round.resolving) await completePersonalRound(round, interaction.channel, roundExpired(round) ? 'timeout' : 'ended');
+  } else await endManualRound(round, interaction.channel, userId, roundExpired(round) ? 'timeout' : 'ended');
   await interaction.editReply('Ended.');
 }
 
@@ -1231,19 +1374,22 @@ async function restoreAutomaticRounds(client) {
 }
 
 async function sweepTimeouts() {
-  const now = Date.now();
-  for (const round of [...activePersonalRounds.values()]) {
-    if (round.resolving || now < round.startedAt + PERSONAL_SECONDS * 1000) continue;
-    const channel = await resolveTextChannel(managerClient, round.channelId);
-    await completePersonalRound(round, channel, 'timeout');
+  // Claim expired rounds synchronously before any channel/API I/O. Do not let
+  // one slow Discord request block the timers of other players.
+  const tasks = [];
+  for (const round of [...activePersonalRounds.values(), ...activeRounds.values()]) {
+    if (roundDurationSeconds(round) === null || !roundIsActive(round)) continue;
+    if (roundExpired(round)) {
+      if (round.resolving) continue; // An answer accepted before the deadline is being checked.
+      const channel = round.timerMessage?.channel || null;
+      tasks.push(round.kind === 'personal'
+        ? completePersonalRound(round, channel, 'timeout')
+        : endManualRound(round, channel, null, 'timeout'));
+    } else refreshCountdown(round);
   }
-  for (const round of [...activeRounds.values()]) {
-    if (round.kind !== 'manual') continue;
-    const expires = round.startedAt + (MODE_TIME_SECONDS[round.mode] || 60) * 1000;
-    if (now < expires) continue;
-    const channel = await resolveTextChannel(managerClient, round.channelId);
-    if (channel) await endManualRound(round, channel, null, 'timeout');
-    else activeRounds.delete(round.channelId);
+  const results = await Promise.allSettled(tasks);
+  for (const result of results) {
+    if (result.status === 'rejected') console.error('[guess] timeout resolution failed:', result.reason);
   }
 }
 
@@ -1260,7 +1406,7 @@ async function startGuessManager(client) {
   } catch (err) {
     console.error('[guess] failed to restore automatic challenges:', err);
   }
-  timeoutInterval = setInterval(() => sweepTimeouts().catch(err => console.error('[guess] timeout sweep error:', err)), 2000);
+  timeoutInterval = setInterval(() => sweepTimeouts().catch(err => console.error('[guess] timeout sweep error:', err)), 1000);
   timeoutInterval.unref?.();
   if (!hasActiveAutomatic()) scheduleNextAutomatic(client);
 }
@@ -1280,7 +1426,10 @@ async function clearAllGuesses(client) {
   const rounds = [...activeRounds.values(), ...activePersonalRounds.values()];
   activePersonalRounds.clear();
   // Mark the round as ending before removing it from active state.
-  for (const round of rounds) round.resolving = true;
+  for (const round of rounds) {
+    round.resolving = true;
+    round.countdownClosed = true;
+  }
   activeRounds.clear();
   const pendingBuffs = pendingAutomaticBuff ? 1 : 0;
   pendingAutomaticBuff = null;
