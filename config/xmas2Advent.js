@@ -5,6 +5,15 @@ const START_DAY = '2026-12-12';
 const END_DAY = '2026-12-31';
 const SECRET_CARD_NAME = 'New Years Card 2027';
 const NORMAL_WEIGHTS = Object.freeze({ common: 60, uncommon: 30, lucky: 10 });
+// Each weight is the overall percentage of ordinary (non-special-day) Advent gifts.
+// Within a tier, the weights sum to that tier's probability.
+const NORMAL_REWARD_WEIGHTS = Object.freeze({
+  common: Object.freeze({ padoru: 25, sr: 25, fans: 10 }),
+  uncommon: Object.freeze({ padoru: 10, guess: 6, osr_to_ur: 8, pulls: 6 }),
+  lucky: Object.freeze({ pulls: 7.5, bday: 2, our: 0.5 }),
+});
+// P cards are intentionally NOT eligible for this reward.
+const OSR_TO_UR_WEIGHTS = Object.freeze({ OSR: 70, SY: 25, UR: 5 });
 
 const OPENERS = Object.freeze([
   "Onee-Chan slides a carefully wrapped present across the table. 'Go on, it's yours!'",
@@ -65,4 +74,4 @@ const GIF_FILES = Object.freeze({
   eve: 'advent_eve.gif', christmas: 'advent_christmas.gif', newyear: 'advent_newyear.gif',
   secret: 'advent_secret.gif', exchange: 'exchange_ticket.gif', redeem: 'redeem_present.gif',
 });
-module.exports = { START_DAY, END_DAY, SECRET_CARD_NAME, NORMAL_WEIGHTS, OPENERS, FLAVORS, SPECIAL_LINES, SECRET_LINES, GIF_FILES };
+module.exports = { START_DAY, END_DAY, SECRET_CARD_NAME, NORMAL_WEIGHTS, NORMAL_REWARD_WEIGHTS, OSR_TO_UR_WEIGHTS, OPENERS, FLAVORS, SPECIAL_LINES, SECRET_LINES, GIF_FILES };

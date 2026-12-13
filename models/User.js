@@ -57,6 +57,8 @@ const xmas2AdventClaimSchema = new Schema({
   claimedAt: { type: Date, required: true },
   tier: { type: String, required: true },
   eventPulls: { type: Number, default: 0 },
+  guessAttempts: { type: Number, default: 0 },
+  rewardKind: { type: String, default: null },
   fans: { type: Number, default: 0 },
   cards: { type: [xmas2AdventCardSchema], default: [] },
   openerIndex: { type: Number, default: 0 },
@@ -76,6 +78,8 @@ const userSchema = new Schema({
   pulls: { type: Number, default: 0 },
   pullsSinceLastSEC: { type: Number, default: 0 },
   points: { type: Number, default: 0 },
+  // Stored bonus Holodori personal Guess summons from Christmas Advent presents.
+  holodoriBonusGuesses: { type: Number, default: 0, min: 0 },
   cards: { type: [cardInfoSchema], default: [] },
   xmas2: { type: xmas2LedgerSchema, default: () => ({}) },
   recentAcquisitions: { type: [recentAcquisitionSchema], default: [] },

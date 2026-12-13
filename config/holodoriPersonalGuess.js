@@ -15,8 +15,9 @@ module.exports = Object.freeze({
     jacket: 0.75,
     song: 0.75,
     holomem: 0.75,
-    bw: 1.1,
-    '30px': 1.5,
+    bw: 1.35,
+    '30px': 1.2,
+    bw30px: 1.75,
   }),
   // BW and 30px are harder JACKET variants; their answers are song names.
   // 30px: a random 30-by-30 crop displayed at 250-by-250 with nearest-neighbor
@@ -24,5 +25,6 @@ module.exports = Object.freeze({
   imageModes: Object.freeze({
     bw: Object.freeze({ cropSize: 250, grayscale: true }),
     '30px': Object.freeze({ cropSize: 30, displaySize: 250 }),
+    bw30px: Object.freeze({ cropSize: 30, displaySize: 250, grayscale: true }),
   }),
 });

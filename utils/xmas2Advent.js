@@ -1,5 +1,5 @@
 'use strict';
-// The calendar claim, Fans, and card grants are one guarded User-document write.
+// The calendar claim, Fans, card grants, and bonus Guess attempts are one guarded User-document write.
 // PullQuota is a different collection; its credit uses a per-day idempotency key,
 // and replays on /xmas until successful. No MongoDB multi-document transaction required.
 const fs = require('node:fs');
@@ -8,13 +8,13 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const PullQuota = require('../models/PullQuota');
 const { NUMBERED_PADORUS, PADORU_X } = require('../config/xmas2');
+const { getAllBirthdayFiles } = require('./birthdayPool');
 const Calendar = require('../config/xmas2Advent');
 let settings = {};
 try { settings = require('../config.json'); } catch { /* local tests */ }
 
 const DAY_MS = 86400000;
-const MAX_DAILY_CLAIMS = 2;
-const ART_ROOT = path.join(__dirname, '..', 'assets', 'images');
+const ART_ROOT = path.resolve(process.env.XMAS2_ADVENT_ASSETS_BASE || path.join(__dirname, '..', 'assets', 'images'));
 const IMAGE_BASE = (process.env.IMAGE_BASE || 'http://152.69.195.48/images').replace(/\/$/, '');
 function jstDate(now = new Date()) { return new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10); }
 function dateDay(date) { return Math.trunc(Date.parse(`${date}T00:00:00Z`) / DAY_MS); }
@@ -29,7 +29,7 @@ function claimsToday(claims, now = new Date()) {
 }
 function availableDays(claims, now = new Date()) {
   const today = calendarDay(now);
-  if (!today || claimsToday(claims, now) >= MAX_DAILY_CLAIMS) return [];
+  if (!today) return [];
   const claimed = new Set((claims || []).map(r => Number(r.day)));
   return Array.from({ length: today }, (_, i) => i + 1).filter(day => !claimed.has(day));
 }
@@ -53,17 +53,67 @@ function rollPadoru(random = Math.random) {
   const last = cards[cards.length - 1];
   return { name: last.name, rarity: last.rarity, count: 1 };
 }
+// All percentages are measured against ALL ordinary calendar gifts.
+// Tier is selected first (60/30/10), then a reward within that tier.
+// P is deliberately excluded from OSR–UR; these are OSR, SY and UR only.
+const REWARDS = Object.freeze(Object.fromEntries(
+  Object.entries(Calendar.NORMAL_REWARD_WEIGHTS).map(([tier, rewards]) => [
+    tier, Object.freeze(Object.entries(rewards).map(([kind, weight]) => Object.freeze({ kind, weight }))),
+  ])
+));
+function rollInt(min, max, random) {
+  return Math.min(max, min + Math.floor(random() * (max - min + 1)));
+}
+function randomCardFromRarity(rarity, random = Math.random) {
+  // Birthday pool intentionally includes ALL months, unlike ordinary BDAY pulls.
+  const files = rarity === 'BDAY' ? getAllBirthdayFiles() :
+    (fs.existsSync(path.join(ART_ROOT, rarity)) ? fs.readdirSync(path.join(ART_ROOT, rarity))
+      .filter(f => /\.(png|jpe?g|gif|webp)$/i.test(f)) : [])
+      .map(f => path.join(ART_ROOT, rarity, f));
+  if (!files.length) throw new Error(`[xmas2-advent] Cannot award ${rarity}: no card images in the local ${rarity} pool.`);
+  const file = files[pick(files, random)];
+  return { name: path.basename(file, path.extname(file)), rarity, count: 1 };
+}
+function selectReward(tier, random = Math.random) {
+  const options = REWARDS[tier];
+  if (!options) return null;
+  let roll = random() * options.reduce((total, entry) => total + entry.weight, 0);
+  for (const entry of options) {
+    roll -= entry.weight;
+    if (roll < 0) return entry.kind;
+  }
+  return options[options.length - 1].kind;
+}
 function giftFor(day, choice, random = Math.random, cardRarity = 'XMAS2') {
   const tier = selectTier(day, random);
   const receipt = {
-    day, claimedAt: new Date(), tier, fans: 0, eventPulls: 0, cards: [],
+    day, claimedAt: new Date(), tier, rewardKind: null,
+    fans: 0, eventPulls: 0, guessAttempts: 0, cards: [],
     openerIndex: 0, flavorIndex: 0, secretLineIndex: 0, secretRevealedAt: null,
   };
-  if (tier === 'common' || tier === 'uncommon') {
-    const count = tier === 'common' ? 1 : 2;
-    for (let i = 0; i < count; i++) receipt.cards.push(rollPadoru(random));
-  } else if (tier === 'lucky') receipt.eventPulls = 2 + Math.floor(random() * 4);
-  else if (tier === 'eve') { receipt.eventPulls = 10; receipt.fans = 1000; }
+  if (REWARDS[tier]) {
+    const kind = selectReward(tier, random);
+    receipt.rewardKind = kind;
+    if (kind === 'padoru') {
+      const count = tier === 'common' ? rollInt(1, 2, random) : rollInt(3, 5, random);
+      for (let i = 0; i < count; i++) receipt.cards.push(rollPadoru(random));
+    } else if (kind === 'sr') receipt.cards.push(randomCardFromRarity('SR', random));
+    else if (kind === 'fans') receipt.fans = rollInt(100, 500, random);
+    else if (kind === 'guess') receipt.guessAttempts = 1;
+    else if (kind === 'osr_to_ur') {
+      const weights = Calendar.OSR_TO_UR_WEIGHTS;
+      let roll = random() * Object.values(weights).reduce((a, b) => a + b, 0);
+      let rarity = 'UR';
+      for (const [key, weight] of Object.entries(weights)) {
+        roll -= weight;
+        if (roll < 0) { rarity = key; break; }
+      }
+      receipt.cards.push(randomCardFromRarity(rarity, random));
+    } else if (kind === 'pulls') {
+      receipt.eventPulls = tier === 'uncommon' ? rollInt(2, 3, random) : rollInt(5, 10, random);
+    } else if (kind === 'bday') receipt.cards.push(randomCardFromRarity('BDAY', random));
+    else if (kind === 'our') receipt.cards.push(randomCardFromRarity('OUR', random));
+  } else if (tier === 'eve') { receipt.eventPulls = 10; receipt.fans = 1000; }
   else if (tier === 'christmas') {
     if (!Number.isInteger(choice) || choice < 11 || choice > 17) throw new Error('Choose one Padoru numbered 11–17.');
     receipt.eventPulls = 25;
@@ -73,7 +123,7 @@ function giftFor(day, choice, random = Math.random, cardRarity = 'XMAS2') {
     receipt.cards.push({ name: Calendar.SECRET_CARD_NAME, rarity: cardRarity, count: 1 });
     receipt.secretLineIndex = pick(Calendar.SECRET_LINES, random);
   }
-  if (['common', 'uncommon', 'lucky'].includes(tier)) {
+  if (REWARDS[tier]) {
     receipt.openerIndex = pick(Calendar.OPENERS, random);
     receipt.flavorIndex = pick(Calendar.FLAVORS, random);
   } else receipt.openerIndex = pick(Calendar.SPECIAL_LINES[tier], random);
@@ -120,6 +170,7 @@ function claimPipeline(receipt) {
   } }, 0] } } };
   return [{ $set: {
     points: { $add: [{ $ifNull: ['$points', 0] }, receipt.fans] },
+    holodoriBonusGuesses: { $add: [{ $ifNull: ['$holodoriBonusGuesses', 0] }, receipt.guessAttempts || 0] },
     cards: { $concatArrays: [updateExisting, onlyNew] },
     'xmas2.adventClaims': { $concatArrays: [{ $ifNull: ['$xmas2.adventClaims', []] }, [receipt]] },
   } }];
@@ -169,9 +220,6 @@ async function claim(userId, choice = null, { now = new Date(), targetDay = null
     await ensureCredits(userId, current);
     return { ok: true, already: true, receipt: prior };
   }
-  if (claimsToday(current, now) >= MAX_DAILY_CLAIMS) {
-    return { ok: false, message: 'You have already opened two Advent gifts today (JST). You can open more after midnight.' };
-  }
   if (day === 14 && (!Number.isInteger(choice) || choice < 11 || choice > 17)) {
     return { ok: false, choiceRequired: true, day, message: 'Choose one Padoru from 11 through 17.' };
   }
@@ -179,22 +227,11 @@ async function claim(userId, choice = null, { now = new Date(), targetDay = null
   const receipt = giftFor(day, choice, random, rarity);
   receipt.claimedAt = now;
 
-  // The day uniqueness and the *two claims per JST day* limit must both be checked
-  // by MongoDB on the same User document, not just against a stale JS snapshot.
-  // Concurrent clicks for different missed days therefore cannot bypass the limit.
-  const start = new Date(`${jstDate(now)}T00:00:00+09:00`);
-  const end = new Date(start.getTime() + DAY_MS);
+  // Atomic, per-present uniqueness prevents duplicate claims even if two requests race.
+  // No daily claim limit: a player can catch up on any number of past days.
   const updated = await User.collection.updateOne({
     id: String(userId),
     'xmas2.adventClaims.day': { $ne: day },
-    $expr: { $lt: [{ $size: { $filter: {
-      input: { $ifNull: ['$xmas2.adventClaims', []] },
-      as: 'entry',
-      cond: { $and: [
-        { $gte: ['$$entry.claimedAt', start] },
-        { $lt: ['$$entry.claimedAt', end] },
-      ] },
-    } } }, MAX_DAILY_CLAIMS] },
   }, claimPipeline(receipt));
   if (!updated.matchedCount) {
     const latest = await read(userId);
@@ -202,9 +239,6 @@ async function claim(userId, choice = null, { now = new Date(), targetDay = null
     if (previous) {
       await ensureCredits(userId, latest);
       return { ok: true, already: true, receipt: previous };
-    }
-    if (claimsToday(latest, now) >= MAX_DAILY_CLAIMS) {
-      return { ok: false, message: 'You have already opened two Advent gifts today (JST). You can open more after midnight.' };
     }
     return { ok: false, message: 'Your user inventory was not found. Please run /login first.' };
   }
@@ -242,4 +276,4 @@ function cardImageUrl(card) {
 }
 module.exports = { jstDate, dayFor, calendarDay, selectTier, rollPadoru, giftFor,
   claimPipeline, claim, read, ensureCredits, revealSecret, gifUrl, cardImageUrl, claimsFor,
-  MAX_DAILY_CLAIMS, claimsToday, availableDays };
+  claimsToday, availableDays, selectReward, randomCardFromRarity, REWARDS };

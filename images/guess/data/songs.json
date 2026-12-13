@@ -4,6 +4,12 @@
     "title": "Shiny Smily Story (2022 ver.)",
     "playingSeconds": 100,
     "characterIds": [],
+    "difficulties": {
+      "easy": 1,
+      "normal": 8,
+      "hard": 16,
+      "expert": 22
+    },
     "jacket": "../jackets/m0001.png",
     "audio": "../audio/m0001.mp3"
   },
@@ -12,6 +18,12 @@
     "title": "Seishun Archive",
     "playingSeconds": 110,
     "characterIds": [],
+    "difficulties": {
+      "easy": 2,
+      "normal": 10,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0002.png",
     "audio": "../audio/m0002.mp3"
   },
@@ -20,6 +32,12 @@
     "title": "Yumemiru Sora He",
     "playingSeconds": 102,
     "characterIds": [],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0003.png",
     "audio": "../audio/m0003.mp3"
   },
@@ -28,6 +46,12 @@
     "title": "Kirameki Rider",
     "playingSeconds": 109,
     "characterIds": [],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0004.png",
     "audio": "../audio/m0004.mp3"
   },
@@ -36,6 +60,12 @@
     "title": "Dreaming Days",
     "playingSeconds": 103,
     "characterIds": [],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 23
+    },
     "jacket": "../jackets/m0005.png",
     "audio": "../audio/m0005.mp3"
   },
@@ -44,6 +74,12 @@
     "title": "AsuiroClearSky",
     "playingSeconds": 108,
     "characterIds": [],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 24
+    },
     "jacket": "../jackets/m0006.png",
     "audio": "../audio/m0006.mp3"
   },
@@ -52,6 +88,12 @@
     "title": "Prism Melody",
     "playingSeconds": 110,
     "characterIds": [],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0007.png",
     "audio": "../audio/m0007.mp3"
   },
@@ -60,6 +102,12 @@
     "title": "Our Bright Parade",
     "playingSeconds": 137,
     "characterIds": [],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 27
+    },
     "jacket": "../jackets/m0008.png",
     "audio": "../audio/m0008.mp3"
   },
@@ -70,6 +118,12 @@
     "characterIds": [
       "chr-00018"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0009.png",
     "audio": "../audio/m0009.mp3"
   },
@@ -80,6 +134,12 @@
     "characterIds": [
       "chr-00023"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0010.png",
     "audio": "../audio/m0010.mp3"
   },
@@ -90,6 +150,12 @@
     "characterIds": [
       "chr-04001"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0012.png",
     "audio": "../audio/m0012.mp3"
   },
@@ -100,6 +166,12 @@
     "characterIds": [
       "chr-03002"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0014.png",
     "audio": "../audio/m0014.mp3"
   },
@@ -110,6 +182,12 @@
     "characterIds": [
       "chr-00016"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0017.png",
     "audio": "../audio/m0017.mp3"
   },
@@ -120,6 +198,12 @@
     "characterIds": [
       "chr-00014"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0018.png",
     "audio": "../audio/m0018.mp3"
   },
@@ -130,6 +214,12 @@
     "characterIds": [
       "chr-00031"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0020.png",
     "audio": "../audio/m0020.mp3"
   },
@@ -140,6 +230,12 @@
     "characterIds": [
       "chr-00036"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 13,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0021.png",
     "audio": "../audio/m0021.mp3"
   },
@@ -150,6 +246,12 @@
     "characterIds": [
       "chr-00001"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0022.png",
     "audio": "../audio/m0022.mp3"
   },
@@ -160,6 +262,12 @@
     "characterIds": [
       "chr-00002"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0023.png",
     "audio": "../audio/m0023.mp3"
   },
@@ -170,6 +278,12 @@
     "characterIds": [
       "chr-00004"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 12,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0026.png",
     "audio": "../audio/m0026.mp3"
   },
@@ -180,6 +294,12 @@
     "characterIds": [
       "chr-00007"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 14,
+      "hard": 22,
+      "expert": 28
+    },
     "jacket": "../jackets/m0028.png",
     "audio": "../audio/m0028.mp3"
   },
@@ -190,6 +310,12 @@
     "characterIds": [
       "chr-00011"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0031.png",
     "audio": "../audio/m0031.mp3"
   },
@@ -200,6 +326,12 @@
     "characterIds": [
       "chr-00012"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0032.png",
     "audio": "../audio/m0032.mp3"
   },
@@ -210,6 +342,12 @@
     "characterIds": [
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 13,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0033.png",
     "audio": "../audio/m0033.mp3"
   },
@@ -220,6 +358,12 @@
     "characterIds": [
       "chr-00019"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0034.png",
     "audio": "../audio/m0034.mp3"
   },
@@ -230,6 +374,12 @@
     "characterIds": [
       "chr-00021"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 18,
+      "expert": 24
+    },
     "jacket": "../jackets/m0035.png",
     "audio": "../audio/m0035.mp3"
   },
@@ -240,6 +390,12 @@
     "characterIds": [
       "chr-00026"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 13,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0037.png",
     "audio": "../audio/m0037.mp3"
   },
@@ -250,6 +406,12 @@
     "characterIds": [
       "chr-00027"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0038.png",
     "audio": "../audio/m0038.mp3"
   },
@@ -260,6 +422,12 @@
     "characterIds": [
       "chr-00030"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0040.png",
     "audio": "../audio/m0040.mp3"
   },
@@ -270,6 +438,12 @@
     "characterIds": [
       "chr-00032"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0041.png",
     "audio": "../audio/m0041.mp3"
   },
@@ -280,6 +454,12 @@
     "characterIds": [
       "chr-00034"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 15,
+      "hard": 22,
+      "expert": 28
+    },
     "jacket": "../jackets/m0042.png",
     "audio": "../audio/m0042.mp3"
   },
@@ -290,6 +470,12 @@
     "characterIds": [
       "chr-00037"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 20,
+      "expert": 25
+    },
     "jacket": "../jackets/m0044.png",
     "audio": "../audio/m0044.mp3"
   },
@@ -300,6 +486,12 @@
     "characterIds": [
       "chr-00039"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0046.png",
     "audio": "../audio/m0046.mp3"
   },
@@ -310,6 +502,12 @@
     "characterIds": [
       "chr-03001"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 12,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0047.png",
     "audio": "../audio/m0047.mp3"
   },
@@ -320,6 +518,12 @@
     "characterIds": [
       "chr-03003"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0048.png",
     "audio": "../audio/m0048.mp3"
   },
@@ -330,6 +534,12 @@
     "characterIds": [
       "chr-04002"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0049.png",
     "audio": "../audio/m0049.mp3"
   },
@@ -340,6 +550,12 @@
     "characterIds": [
       "chr-04003"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0050.png",
     "audio": "../audio/m0050.mp3"
   },
@@ -350,6 +566,12 @@
     "characterIds": [
       "chr-03004"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0052.png",
     "audio": "../audio/m0052.mp3"
   },
@@ -360,6 +582,12 @@
     "characterIds": [
       "chr-03005"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 15,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0053.png",
     "audio": "../audio/m0053.mp3"
   },
@@ -370,6 +598,12 @@
     "characterIds": [
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0054.png",
     "audio": "../audio/m0054.mp3"
   },
@@ -380,6 +614,12 @@
     "characterIds": [
       "chr-04010"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 15,
+      "expert": 23
+    },
     "jacket": "../jackets/m0058.png",
     "audio": "../audio/m0058.mp3"
   },
@@ -390,6 +630,12 @@
     "characterIds": [
       "chr-03007"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0060.png",
     "audio": "../audio/m0060.mp3"
   },
@@ -400,6 +646,12 @@
     "characterIds": [
       "chr-03009"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0062.png",
     "audio": "../audio/m0062.mp3"
   },
@@ -411,6 +663,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 13,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0063.png",
     "audio": "../audio/m0063.mp3"
   },
@@ -421,6 +679,12 @@
     "characterIds": [
       "chr-04013"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 20,
+      "expert": 29
+    },
     "jacket": "../jackets/m0064.png",
     "audio": "../audio/m0064.mp3"
   },
@@ -431,6 +695,12 @@
     "characterIds": [
       "chr-04014"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 10,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0065.png",
     "audio": "../audio/m0065.mp3"
   },
@@ -441,6 +711,12 @@
     "characterIds": [
       "chr-04015"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 9,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0066.png",
     "audio": "../audio/m0066.mp3"
   },
@@ -451,6 +727,12 @@
     "characterIds": [
       "chr-06002"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0068.png",
     "audio": "../audio/m0068.mp3"
   },
@@ -461,6 +743,12 @@
     "characterIds": [
       "chr-06003"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 22,
+      "expert": 27
+    },
     "jacket": "../jackets/m0069.png",
     "audio": "../audio/m0069.mp3"
   },
@@ -471,6 +759,12 @@
     "characterIds": [
       "chr-06004"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0070.png",
     "audio": "../audio/m0070.mp3"
   },
@@ -481,6 +775,12 @@
     "characterIds": [
       "chr-06005"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0071.png",
     "audio": "../audio/m0071.mp3"
   },
@@ -491,6 +791,12 @@
     "characterIds": [
       "chr-00001"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 14,
+      "hard": 20,
+      "expert": 25
+    },
     "jacket": "../jackets/m0072.png",
     "audio": "../audio/m0072.mp3"
   },
@@ -501,6 +807,12 @@
     "characterIds": [
       "chr-00002"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0073.png",
     "audio": "../audio/m0073.mp3"
   },
@@ -511,6 +823,12 @@
     "characterIds": [
       "chr-00013"
     ],
+    "difficulties": {
+      "easy": 9,
+      "normal": 16,
+      "hard": 23,
+      "expert": 28
+    },
     "jacket": "../jackets/m0074.png",
     "audio": "../audio/m0074.mp3"
   },
@@ -521,6 +839,12 @@
     "characterIds": [
       "chr-00018"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0075.png",
     "audio": "../audio/m0075.mp3"
   },
@@ -531,6 +855,12 @@
     "characterIds": [
       "chr-00015"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0076.png",
     "audio": "../audio/m0076.mp3"
   },
@@ -541,6 +871,12 @@
     "characterIds": [
       "chr-00006"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 21,
+      "expert": 25
+    },
     "jacket": "../jackets/m0077.png",
     "audio": "../audio/m0077.mp3"
   },
@@ -551,6 +887,12 @@
     "characterIds": [
       "chr-00004"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0078.png",
     "audio": "../audio/m0078.mp3"
   },
@@ -561,6 +903,12 @@
     "characterIds": [
       "chr-00005"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 17,
+      "expert": 23
+    },
     "jacket": "../jackets/m0079.png",
     "audio": "../audio/m0079.mp3"
   },
@@ -571,6 +919,12 @@
     "characterIds": [
       "chr-00007"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0080.png",
     "audio": "../audio/m0080.mp3"
   },
@@ -581,6 +935,12 @@
     "characterIds": [
       "chr-00010"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 20,
+      "expert": 25
+    },
     "jacket": "../jackets/m0083.png",
     "audio": "../audio/m0083.mp3"
   },
@@ -591,6 +951,12 @@
     "characterIds": [
       "chr-00011"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 12,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0084.png",
     "audio": "../audio/m0084.mp3"
   },
@@ -601,6 +967,12 @@
     "characterIds": [
       "chr-00012"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0085.png",
     "audio": "../audio/m0085.mp3"
   },
@@ -611,6 +983,12 @@
     "characterIds": [
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 11,
+      "hard": 18,
+      "expert": 24
+    },
     "jacket": "../jackets/m0086.png",
     "audio": "../audio/m0086.mp3"
   },
@@ -621,6 +999,12 @@
     "characterIds": [
       "chr-00016"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0087.png",
     "audio": "../audio/m0087.mp3"
   },
@@ -631,6 +1015,12 @@
     "characterIds": [
       "chr-00019"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0089.png",
     "audio": "../audio/m0089.mp3"
   },
@@ -641,6 +1031,12 @@
     "characterIds": [
       "chr-00023"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0090.png",
     "audio": "../audio/m0090.mp3"
   },
@@ -651,6 +1047,12 @@
     "characterIds": [
       "chr-00021"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0091.png",
     "audio": "../audio/m0091.mp3"
   },
@@ -661,6 +1063,12 @@
     "characterIds": [
       "chr-00022"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0092.png",
     "audio": "../audio/m0092.mp3"
   },
@@ -671,6 +1079,12 @@
     "characterIds": [
       "chr-00026"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0094.png",
     "audio": "../audio/m0094.mp3"
   },
@@ -681,6 +1095,12 @@
     "characterIds": [
       "chr-00027"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0095.png",
     "audio": "../audio/m0095.mp3"
   },
@@ -691,6 +1111,12 @@
     "characterIds": [
       "chr-00030"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0097.png",
     "audio": "../audio/m0097.mp3"
   },
@@ -701,6 +1127,12 @@
     "characterIds": [
       "chr-00032"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0098.png",
     "audio": "../audio/m0098.mp3"
   },
@@ -711,6 +1143,12 @@
     "characterIds": [
       "chr-00031"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 14,
+      "hard": 20,
+      "expert": 25
+    },
     "jacket": "../jackets/m0099.png",
     "audio": "../audio/m0099.mp3"
   },
@@ -721,6 +1159,12 @@
     "characterIds": [
       "chr-00034"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 12,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0100.png",
     "audio": "../audio/m0100.mp3"
   },
@@ -731,6 +1175,12 @@
     "characterIds": [
       "chr-00035"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0101.png",
     "audio": "../audio/m0101.mp3"
   },
@@ -741,6 +1191,12 @@
     "characterIds": [
       "chr-00037"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0102.png",
     "audio": "../audio/m0102.mp3"
   },
@@ -751,6 +1207,12 @@
     "characterIds": [
       "chr-00036"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0104.png",
     "audio": "../audio/m0104.mp3"
   },
@@ -761,6 +1223,12 @@
     "characterIds": [
       "chr-00039"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 14,
+      "hard": 21,
+      "expert": 27
+    },
     "jacket": "../jackets/m0105.png",
     "audio": "../audio/m0105.mp3"
   },
@@ -771,6 +1239,12 @@
     "characterIds": [
       "chr-03002"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 20,
+      "expert": 29
+    },
     "jacket": "../jackets/m0106.png",
     "audio": "../audio/m0106.mp3"
   },
@@ -781,6 +1255,12 @@
     "characterIds": [
       "chr-03001"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 11,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0107.png",
     "audio": "../audio/m0107.mp3"
   },
@@ -791,6 +1271,12 @@
     "characterIds": [
       "chr-03003"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0108.png",
     "audio": "../audio/m0108.mp3"
   },
@@ -801,6 +1287,12 @@
     "characterIds": [
       "chr-04001"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0109.png",
     "audio": "../audio/m0109.mp3"
   },
@@ -811,6 +1303,12 @@
     "characterIds": [
       "chr-04002"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0111.png",
     "audio": "../audio/m0111.mp3"
   },
@@ -821,6 +1319,12 @@
     "characterIds": [
       "chr-04003"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 9,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0112.png",
     "audio": "../audio/m0112.mp3"
   },
@@ -831,6 +1335,12 @@
     "characterIds": [
       "chr-03004"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0114.png",
     "audio": "../audio/m0114.mp3"
   },
@@ -841,6 +1351,12 @@
     "characterIds": [
       "chr-03005"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0115.png",
     "audio": "../audio/m0115.mp3"
   },
@@ -851,6 +1367,12 @@
     "characterIds": [
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 13,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0116.png",
     "audio": "../audio/m0116.mp3"
   },
@@ -861,6 +1383,12 @@
     "characterIds": [
       "chr-04007"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 11,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0117.png",
     "audio": "../audio/m0117.mp3"
   },
@@ -871,6 +1399,12 @@
     "characterIds": [
       "chr-04010"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0120.png",
     "audio": "../audio/m0120.mp3"
   },
@@ -881,6 +1415,12 @@
     "characterIds": [
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 21,
+      "expert": 29
+    },
     "jacket": "../jackets/m0121.png",
     "audio": "../audio/m0121.mp3"
   },
@@ -891,6 +1431,12 @@
     "characterIds": [
       "chr-03007"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0122.png",
     "audio": "../audio/m0122.mp3"
   },
@@ -901,6 +1447,12 @@
     "characterIds": [
       "chr-03008"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 16,
+      "expert": 22
+    },
     "jacket": "../jackets/m0123.png",
     "audio": "../audio/m0123.mp3"
   },
@@ -911,6 +1463,12 @@
     "characterIds": [
       "chr-03009"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0124.png",
     "audio": "../audio/m0124.mp3"
   },
@@ -921,6 +1479,12 @@
     "characterIds": [
       "chr-04013"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0127.png",
     "audio": "../audio/m0127.mp3"
   },
@@ -931,6 +1495,12 @@
     "characterIds": [
       "chr-04014"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0128.png",
     "audio": "../audio/m0128.mp3"
   },
@@ -941,6 +1511,12 @@
     "characterIds": [
       "chr-04015"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 8,
+      "hard": 15,
+      "expert": 22
+    },
     "jacket": "../jackets/m0129.png",
     "audio": "../audio/m0129.mp3"
   },
@@ -951,6 +1527,12 @@
     "characterIds": [
       "chr-06002"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 8,
+      "hard": 15,
+      "expert": 23
+    },
     "jacket": "../jackets/m0131.png",
     "audio": "../audio/m0131.mp3"
   },
@@ -961,6 +1543,12 @@
     "characterIds": [
       "chr-06004"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 13,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0133.png",
     "audio": "../audio/m0133.mp3"
   },
@@ -971,6 +1559,12 @@
     "characterIds": [
       "chr-06005"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0134.png",
     "audio": "../audio/m0134.mp3"
   },
@@ -979,6 +1573,12 @@
     "title": "Capture the Moment",
     "playingSeconds": 117,
     "characterIds": [],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 17,
+      "expert": 23
+    },
     "jacket": "../jackets/m0135.png",
     "audio": "../audio/m0135.mp3"
   },
@@ -987,6 +1587,12 @@
     "title": "Color Rise Harmony",
     "playingSeconds": 159,
     "characterIds": [],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0136.png",
     "audio": "../audio/m0136.mp3"
   },
@@ -995,6 +1601,12 @@
     "title": "Ridin' on Dreams",
     "playingSeconds": 159,
     "characterIds": [],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0137.png",
     "audio": "../audio/m0137.mp3"
   },
@@ -1005,6 +1617,12 @@
     "characterIds": [
       "chr-00015"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0138.png",
     "audio": "../audio/m0138.mp3"
   },
@@ -1017,6 +1635,12 @@
       "chr-04002",
       "chr-04003"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0139.png",
     "audio": "../audio/m0139.mp3"
   },
@@ -1027,6 +1651,12 @@
     "characterIds": [
       "chr-00028"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0140.png",
     "audio": "../audio/m0140.mp3"
   },
@@ -1038,6 +1668,12 @@
       "chr-00001",
       "chr-00013"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 12,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0141.png",
     "audio": "../audio/m0141.mp3"
   },
@@ -1050,6 +1686,12 @@
       "chr-00004",
       "chr-00010"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0142.png",
     "audio": "../audio/m0142.mp3"
   },
@@ -1064,6 +1706,12 @@
       "chr-00022",
       "chr-00034"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 15,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0144.png",
     "audio": "../audio/m0144.mp3"
   },
@@ -1075,6 +1723,12 @@
       "chr-00018",
       "chr-04001"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0145.png",
     "audio": "../audio/m0145.mp3"
   },
@@ -1087,6 +1741,12 @@
       "chr-00010",
       "chr-00014"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 14,
+      "hard": 23,
+      "expert": 27
+    },
     "jacket": "../jackets/m0146.png",
     "audio": "../audio/m0146.mp3"
   },
@@ -1100,6 +1760,12 @@
       "chr-00028",
       "chr-00032"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 22,
+      "expert": 28
+    },
     "jacket": "../jackets/m0147.png",
     "audio": "../audio/m0147.mp3"
   },
@@ -1111,6 +1777,12 @@
       "chr-00016",
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0148.png",
     "audio": "../audio/m0148.mp3"
   },
@@ -1122,6 +1794,12 @@
       "chr-00023",
       "chr-03009"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0149.png",
     "audio": "../audio/m0149.mp3"
   },
@@ -1133,6 +1811,12 @@
       "chr-00026",
       "chr-00032"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0150.png",
     "audio": "../audio/m0150.mp3"
   },
@@ -1146,6 +1830,12 @@
       "chr-00006",
       "chr-00007"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 17,
+      "expert": 27
+    },
     "jacket": "../jackets/m0153.png",
     "audio": "../audio/m0153.mp3"
   },
@@ -1159,6 +1849,12 @@
       "chr-00032",
       "chr-00034"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0154.png",
     "audio": "../audio/m0154.mp3"
   },
@@ -1172,6 +1868,12 @@
       "chr-00037",
       "chr-00039"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 11,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0155.png",
     "audio": "../audio/m0155.mp3"
   },
@@ -1183,6 +1885,12 @@
       "chr-00019",
       "chr-00023"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 21,
+      "expert": 27
+    },
     "jacket": "../jackets/m0156.png",
     "audio": "../audio/m0156.mp3"
   },
@@ -1195,6 +1903,12 @@
       "chr-04010",
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 15,
+      "expert": 24
+    },
     "jacket": "../jackets/m0157.png",
     "audio": "../audio/m0157.mp3"
   },
@@ -1209,6 +1923,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0158.png",
     "audio": "../audio/m0158.mp3"
   },
@@ -1221,6 +1941,12 @@
       "chr-03002",
       "chr-03003"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 13,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0159.png",
     "audio": "../audio/m0159.mp3"
   },
@@ -1233,6 +1959,12 @@
       "chr-03005",
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 15,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0160.png",
     "audio": "../audio/m0160.mp3"
   },
@@ -1245,6 +1977,12 @@
       "chr-03008",
       "chr-03009"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 10,
+      "hard": 17,
+      "expert": 26
+    },
     "jacket": "../jackets/m0161.png",
     "audio": "../audio/m0161.mp3"
   },
@@ -1258,6 +1996,12 @@
       "chr-06004",
       "chr-06005"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0162.png",
     "audio": "../audio/m0162.mp3"
   },
@@ -1270,6 +2014,12 @@
       "chr-00013",
       "chr-00023"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 14,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0163.png",
     "audio": "../audio/m0163.mp3"
   },
@@ -1281,6 +2031,12 @@
       "chr-00013",
       "chr-00039"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0164.png",
     "audio": "../audio/m0164.mp3"
   },
@@ -1292,6 +2048,12 @@
       "chr-00026",
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0165.png",
     "audio": "../audio/m0165.mp3"
   },
@@ -1306,6 +2068,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 17,
+      "expert": 26
+    },
     "jacket": "../jackets/m0166.png",
     "audio": "../audio/m0166.mp3"
   },
@@ -1320,6 +2088,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 13,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0167.png",
     "audio": "../audio/m0167.mp3"
   },
@@ -1331,6 +2105,12 @@
       "chr-00016",
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 16,
+      "hard": 23,
+      "expert": 29
+    },
     "jacket": "../jackets/m0168.png",
     "audio": "../audio/m0168.mp3"
   },
@@ -1343,6 +2123,12 @@
       "chr-00027",
       "chr-00034"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 17,
+      "expert": 26
+    },
     "jacket": "../jackets/m0171.png",
     "audio": "../audio/m0171.mp3"
   },
@@ -1354,6 +2140,12 @@
       "chr-00021",
       "chr-04007"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 14,
+      "hard": 22,
+      "expert": 28
+    },
     "jacket": "../jackets/m0176.png",
     "audio": "../audio/m0176.mp3"
   },
@@ -1365,6 +2157,12 @@
       "chr-00015",
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0177.png",
     "audio": "../audio/m0177.mp3"
   },
@@ -1375,6 +2173,12 @@
     "characterIds": [
       "chr-03008"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 12,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0179.png",
     "audio": "../audio/m0179.mp3"
   },
@@ -1385,6 +2189,12 @@
     "characterIds": [
       "chr-00010"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0180.png",
     "audio": "../audio/m0180.mp3"
   },
@@ -1395,6 +2205,12 @@
     "characterIds": [
       "chr-00028"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0181.png",
     "audio": "../audio/m0181.mp3"
   },
@@ -1405,6 +2221,12 @@
     "characterIds": [
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0182.png",
     "audio": "../audio/m0182.mp3"
   },
@@ -1415,6 +2237,12 @@
     "characterIds": [
       "chr-04007"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0183.png",
     "audio": "../audio/m0183.mp3"
   },
@@ -1425,6 +2253,12 @@
     "characterIds": [
       "chr-00006"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0184.png",
     "audio": "../audio/m0184.mp3"
   },
@@ -1435,6 +2269,12 @@
     "characterIds": [
       "chr-00035"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0185.png",
     "audio": "../audio/m0185.mp3"
   },
@@ -1445,6 +2285,12 @@
     "characterIds": [
       "chr-00022"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0186.png",
     "audio": "../audio/m0186.mp3"
   },
@@ -1455,6 +2301,12 @@
     "characterIds": [
       "chr-06003"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 23,
+      "expert": 28
+    },
     "jacket": "../jackets/m0187.png",
     "audio": "../audio/m0187.mp3"
   },
@@ -1465,6 +2317,12 @@
     "characterIds": [
       "chr-00014"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0188.png",
     "audio": "../audio/m0188.mp3"
   },
@@ -1475,6 +2333,12 @@
     "characterIds": [
       "chr-00013"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 15,
+      "expert": 22
+    },
     "jacket": "../jackets/m0189.png",
     "audio": "../audio/m0189.mp3"
   },
@@ -1485,6 +2349,12 @@
     "characterIds": [
       "chr-00005"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0190.png",
     "audio": "../audio/m0190.mp3"
   },
@@ -1496,6 +2366,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0191.png",
     "audio": "../audio/m0191.mp3"
   },
@@ -1507,6 +2383,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0192.png",
     "audio": "../audio/m0192.mp3"
   },
@@ -1518,6 +2400,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0193.png",
     "audio": "../audio/m0193.mp3"
   },
@@ -1529,6 +2417,12 @@
       "chr-00018",
       "chr-03002"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 16,
+      "expert": 22
+    },
     "jacket": "../jackets/m0196.png",
     "audio": "../audio/m0196.mp3"
   },
@@ -1541,6 +2435,12 @@
       "chr-00012",
       "chr-00028"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 20,
+      "expert": 25
+    },
     "jacket": "../jackets/m0197.png",
     "audio": "../audio/m0197.mp3"
   },
@@ -1552,6 +2452,12 @@
       "chr-04002",
       "chr-04003"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 17,
+      "expert": 26
+    },
     "jacket": "../jackets/m0198.png",
     "audio": "../audio/m0198.mp3"
   },
@@ -1563,6 +2469,12 @@
       "chr-04007",
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 10,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0201.png",
     "audio": "../audio/m0201.mp3"
   },
@@ -1573,6 +2485,12 @@
     "characterIds": [
       "chr-00026"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 18,
+      "expert": 24
+    },
     "jacket": "../jackets/m0206.png",
     "audio": "../audio/m0206.mp3"
   },
@@ -1581,6 +2499,12 @@
     "title": "yumeiro wonder",
     "playingSeconds": 157,
     "characterIds": [],
+    "difficulties": {
+      "easy": 4,
+      "normal": 14,
+      "hard": 23,
+      "expert": 29
+    },
     "jacket": "../jackets/m0300.png",
     "audio": "../audio/m0300.mp3"
   },
@@ -1589,6 +2513,12 @@
     "title": "Gimmick Gimmick Entertainment",
     "playingSeconds": 152,
     "characterIds": [],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0301.png",
     "audio": "../audio/m0301.mp3"
   },
@@ -1599,6 +2529,12 @@
     "characterIds": [
       "chr-00023"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 23,
+      "expert": 29
+    },
     "jacket": "../jackets/m0302.png",
     "audio": "../audio/m0302.mp3"
   },
@@ -1610,6 +2546,12 @@
       "chr-00001",
       "chr-00013"
     ],
+    "difficulties": {
+      "easy": 11,
+      "normal": 17,
+      "hard": 25,
+      "expert": 30
+    },
     "jacket": "../jackets/m0303.png",
     "audio": "../audio/m0303.mp3"
   },
@@ -1620,6 +2562,12 @@
     "characterIds": [
       "chr-04001"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0304.png",
     "audio": "../audio/m0304.mp3"
   },
@@ -1630,6 +2578,12 @@
     "characterIds": [
       "chr-03001"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 8,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0306.png",
     "audio": "../audio/m0306.mp3"
   },
@@ -1641,6 +2595,12 @@
       "chr-00031",
       "chr-04002"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 16,
+      "expert": 24
+    },
     "jacket": "../jackets/m0307.png",
     "audio": "../audio/m0307.mp3"
   },
@@ -1652,6 +2612,12 @@
       "chr-06004",
       "chr-06005"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0308.png",
     "audio": "../audio/m0308.mp3"
   },
@@ -1666,6 +2632,12 @@
       "chr-00026",
       "chr-06002"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 12,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0309.png",
     "audio": "../audio/m0309.mp3"
   },
@@ -1676,6 +2648,12 @@
     "characterIds": [
       "chr-00012"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 14,
+      "hard": 20,
+      "expert": 28
+    },
     "jacket": "../jackets/m0310.png",
     "audio": "../audio/m0310.mp3"
   },
@@ -1686,6 +2664,12 @@
     "characterIds": [
       "chr-00022"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 23
+    },
     "jacket": "../jackets/m0311.png",
     "audio": "../audio/m0311.mp3"
   },
@@ -1696,6 +2680,12 @@
     "characterIds": [
       "chr-00021"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0312.png",
     "audio": "../audio/m0312.mp3"
   },
@@ -1708,6 +2698,12 @@
       "chr-03005",
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 12,
+      "hard": 17,
+      "expert": 26
+    },
     "jacket": "../jackets/m0317.png",
     "audio": "../audio/m0317.mp3"
   },
@@ -1718,6 +2714,12 @@
     "characterIds": [
       "chr-00014"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 10,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0318.png",
     "audio": "../audio/m0318.mp3"
   },
@@ -1729,6 +2731,12 @@
       "chr-04003",
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 13,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0319.png",
     "audio": "../audio/m0319.mp3"
   },
@@ -1739,6 +2747,12 @@
     "characterIds": [
       "chr-00006"
     ],
+    "difficulties": {
+      "easy": 12,
+      "normal": 18,
+      "hard": 26,
+      "expert": 30
+    },
     "jacket": "../jackets/m0321.png",
     "audio": "../audio/m0321.mp3"
   },
@@ -1749,6 +2763,12 @@
     "characterIds": [
       "chr-00015"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0323.png",
     "audio": "../audio/m0323.mp3"
   },
@@ -1759,6 +2779,12 @@
     "characterIds": [
       "chr-00018"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 13,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0324.png",
     "audio": "../audio/m0324.mp3"
   },
@@ -1770,6 +2796,12 @@
       "chr-00015",
       "chr-00018"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0325.png",
     "audio": "../audio/m0325.mp3"
   },
@@ -1780,6 +2812,12 @@
     "characterIds": [
       "chr-04007"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0326.png",
     "audio": "../audio/m0326.mp3"
   },
@@ -1790,6 +2828,12 @@
     "characterIds": [
       "chr-00035"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0327.png",
     "audio": "../audio/m0327.mp3"
   },
@@ -1800,6 +2844,12 @@
     "characterIds": [
       "chr-00016"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 16,
+      "expert": 26
+    },
     "jacket": "../jackets/m0329.png",
     "audio": "../audio/m0329.mp3"
   },
@@ -1810,6 +2860,12 @@
     "characterIds": [
       "chr-03009"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0330.png",
     "audio": "../audio/m0330.mp3"
   },
@@ -1820,6 +2876,12 @@
     "characterIds": [
       "chr-03003"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 15,
+      "expert": 22
+    },
     "jacket": "../jackets/m0331.png",
     "audio": "../audio/m0331.mp3"
   },
@@ -1830,6 +2892,12 @@
     "characterIds": [
       "chr-00010"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 24
+    },
     "jacket": "../jackets/m0332.png",
     "audio": "../audio/m0332.mp3"
   },
@@ -1840,6 +2908,12 @@
     "characterIds": [
       "chr-00028"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0333.png",
     "audio": "../audio/m0333.mp3"
   },
@@ -1850,6 +2924,12 @@
     "characterIds": [
       "chr-04001"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 16,
+      "expert": 23
+    },
     "jacket": "../jackets/m0334.png",
     "audio": "../audio/m0334.mp3"
   },
@@ -1860,6 +2940,12 @@
     "characterIds": [
       "chr-03004"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0335.png",
     "audio": "../audio/m0335.mp3"
   },
@@ -1870,6 +2956,12 @@
     "characterIds": [
       "chr-04003"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 18,
+      "expert": 28
+    },
     "jacket": "../jackets/m0336.png",
     "audio": "../audio/m0336.mp3"
   },
@@ -1880,6 +2972,12 @@
     "characterIds": [
       "chr-00007"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 20,
+      "expert": 26
+    },
     "jacket": "../jackets/m0337.png",
     "audio": "../audio/m0337.mp3"
   },
@@ -1890,6 +2988,12 @@
     "characterIds": [
       "chr-00006"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 18,
+      "expert": 24
+    },
     "jacket": "../jackets/m0338.png",
     "audio": "../audio/m0338.mp3"
   },
@@ -1900,6 +3004,12 @@
     "characterIds": [
       "chr-00014"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0339.png",
     "audio": "../audio/m0339.mp3"
   },
@@ -1910,6 +3020,12 @@
     "characterIds": [
       "chr-00016"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0340.png",
     "audio": "../audio/m0340.mp3"
   },
@@ -1920,6 +3036,12 @@
     "characterIds": [
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 13,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0341.png",
     "audio": "../audio/m0341.mp3"
   },
@@ -1933,6 +3055,12 @@
       "chr-00016",
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 13,
+      "hard": 22,
+      "expert": 26
+    },
     "jacket": "../jackets/m0342.png",
     "audio": "../audio/m0342.mp3"
   },
@@ -1943,6 +3071,12 @@
     "characterIds": [
       "chr-00036"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 12,
+      "hard": 20,
+      "expert": 27
+    },
     "jacket": "../jackets/m0344.png",
     "audio": "../audio/m0344.mp3"
   },
@@ -1953,6 +3087,12 @@
     "characterIds": [
       "chr-00027"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0346.png",
     "audio": "../audio/m0346.mp3"
   },
@@ -1963,6 +3103,12 @@
     "characterIds": [
       "chr-00005"
     ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0347.png",
     "audio": "../audio/m0347.mp3"
   },
@@ -1975,6 +3121,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0348.png",
     "audio": "../audio/m0348.mp3"
   },
@@ -1985,6 +3137,12 @@
     "characterIds": [
       "chr-00004"
     ],
+    "difficulties": {
+      "easy": 10,
+      "normal": 15,
+      "hard": 24,
+      "expert": 29
+    },
     "jacket": "../jackets/m0349.png",
     "audio": "../audio/m0349.mp3"
   },
@@ -1995,6 +3153,12 @@
     "characterIds": [
       "chr-00035"
     ],
+    "difficulties": {
+      "easy": 8,
+      "normal": 14,
+      "hard": 24,
+      "expert": 29
+    },
     "jacket": "../jackets/m0350.png",
     "audio": "../audio/m0350.mp3"
   },
@@ -2005,6 +3169,12 @@
     "characterIds": [
       "chr-04013"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0351.png",
     "audio": "../audio/m0351.mp3"
   },
@@ -2015,6 +3185,12 @@
     "characterIds": [
       "chr-03005"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0352.png",
     "audio": "../audio/m0352.mp3"
   },
@@ -2025,6 +3201,12 @@
     "characterIds": [
       "chr-00014"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0353.png",
     "audio": "../audio/m0353.mp3"
   },
@@ -2033,6 +3215,12 @@
     "title": "PARADISE！",
     "playingSeconds": 116,
     "characterIds": [],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0354.png",
     "audio": "../audio/m0354.mp3"
   },
@@ -2043,6 +3231,12 @@
     "characterIds": [
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 20,
+      "expert": 28
+    },
     "jacket": "../jackets/m0357.png",
     "audio": "../audio/m0357.mp3"
   },
@@ -2053,6 +3247,12 @@
     "characterIds": [
       "chr-03009"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0358.png",
     "audio": "../audio/m0358.mp3"
   },
@@ -2063,6 +3263,12 @@
     "characterIds": [
       "chr-03008"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 10,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0359.png",
     "audio": "../audio/m0359.mp3"
   },
@@ -2073,6 +3279,12 @@
     "characterIds": [
       "chr-00034"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 11,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0360.png",
     "audio": "../audio/m0360.mp3"
   },
@@ -2083,6 +3295,12 @@
     "characterIds": [
       "chr-00030"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 17,
+      "expert": 27
+    },
     "jacket": "../jackets/m0361.png",
     "audio": "../audio/m0361.mp3"
   },
@@ -2093,6 +3311,12 @@
     "characterIds": [
       "chr-06003"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0362.png",
     "audio": "../audio/m0362.mp3"
   },
@@ -2103,6 +3327,12 @@
     "characterIds": [
       "chr-00032"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 13,
+      "hard": 22,
+      "expert": 28
+    },
     "jacket": "../jackets/m0363.png",
     "audio": "../audio/m0363.mp3"
   },
@@ -2113,6 +3343,12 @@
     "characterIds": [
       "chr-00027"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0365.png",
     "audio": "../audio/m0365.mp3"
   },
@@ -2123,6 +3359,12 @@
     "characterIds": [
       "chr-00032"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0366.png",
     "audio": "../audio/m0366.mp3"
   },
@@ -2133,6 +3375,12 @@
     "characterIds": [
       "chr-04014"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 14,
+      "hard": 23,
+      "expert": 28
+    },
     "jacket": "../jackets/m0367.png",
     "audio": "../audio/m0367.mp3"
   },
@@ -2143,6 +3391,12 @@
     "characterIds": [
       "chr-03008"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 8,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0368.png",
     "audio": "../audio/m0368.mp3"
   },
@@ -2157,6 +3411,12 @@
       "chr-06004",
       "chr-06005"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 22,
+      "expert": 28
+    },
     "jacket": "../jackets/m0369.png",
     "audio": "../audio/m0369.mp3"
   },
@@ -2167,6 +3427,12 @@
     "characterIds": [
       "chr-06005"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0371.png",
     "audio": "../audio/m0371.mp3"
   },
@@ -2177,6 +3443,12 @@
     "characterIds": [
       "chr-06004"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 14,
+      "hard": 23,
+      "expert": 28
+    },
     "jacket": "../jackets/m0372.png",
     "audio": "../audio/m0372.mp3"
   },
@@ -2187,6 +3459,12 @@
     "characterIds": [
       "chr-04015"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0373.png",
     "audio": "../audio/m0373.mp3"
   },
@@ -2197,6 +3475,12 @@
     "characterIds": [
       "chr-00017"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0375.png",
     "audio": "../audio/m0375.mp3"
   },
@@ -2207,6 +3491,12 @@
     "characterIds": [
       "chr-00006"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0376.png",
     "audio": "../audio/m0376.mp3"
   },
@@ -2217,6 +3507,12 @@
     "characterIds": [
       "chr-00028"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0377.png",
     "audio": "../audio/m0377.mp3"
   },
@@ -2227,6 +3523,12 @@
     "characterIds": [
       "chr-03004"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0378.png",
     "audio": "../audio/m0378.mp3"
   },
@@ -2237,6 +3539,12 @@
     "characterIds": [
       "chr-00002"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 9,
+      "hard": 16,
+      "expert": 26
+    },
     "jacket": "../jackets/m0383.png",
     "audio": "../audio/m0383.mp3"
   },
@@ -2247,6 +3555,12 @@
     "characterIds": [
       "chr-00031"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0384.png",
     "audio": "../audio/m0384.mp3"
   },
@@ -2257,6 +3571,12 @@
     "characterIds": [
       "chr-04007"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 15,
+      "hard": 23,
+      "expert": 29
+    },
     "jacket": "../jackets/m0385.png",
     "audio": "../audio/m0385.mp3"
   },
@@ -2267,6 +3587,12 @@
     "characterIds": [
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0386.png",
     "audio": "../audio/m0386.mp3"
   },
@@ -2277,6 +3603,12 @@
     "characterIds": [
       "chr-00019"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 14,
+      "hard": 21,
+      "expert": 28
+    },
     "jacket": "../jackets/m0387.png",
     "audio": "../audio/m0387.mp3"
   },
@@ -2287,6 +3619,12 @@
     "characterIds": [
       "chr-03007"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 12,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0388.png",
     "audio": "../audio/m0388.mp3"
   },
@@ -2299,6 +3637,12 @@
       "chr-03002",
       "chr-03003"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 17,
+      "expert": 23
+    },
     "jacket": "../jackets/m0394.png",
     "audio": "../audio/m0394.mp3"
   },
@@ -2309,6 +3653,12 @@
     "characterIds": [
       "chr-03001"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0396.png",
     "audio": "../audio/m0396.mp3"
   },
@@ -2319,6 +3669,12 @@
     "characterIds": [
       "chr-00030"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 9,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0398.png",
     "audio": "../audio/m0398.mp3"
   },
@@ -2329,6 +3685,12 @@
     "characterIds": [
       "chr-04015"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0403.png",
     "audio": "../audio/m0403.mp3"
   },
@@ -2339,6 +3701,12 @@
     "characterIds": [
       "chr-00022"
     ],
+    "difficulties": {
+      "easy": 7,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0404.png",
     "audio": "../audio/m0404.mp3"
   },
@@ -2352,6 +3720,12 @@
       "chr-04003",
       "chr-04013"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 16,
+      "expert": 26
+    },
     "jacket": "../jackets/m0405.png",
     "audio": "../audio/m0405.mp3"
   },
@@ -2362,6 +3736,12 @@
     "characterIds": [
       "chr-00028"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 19,
+      "expert": 25
+    },
     "jacket": "../jackets/m0407.png",
     "audio": "../audio/m0407.mp3"
   },
@@ -2372,6 +3752,12 @@
     "characterIds": [
       "chr-04003"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0408.png",
     "audio": "../audio/m0408.mp3"
   },
@@ -2382,8 +3768,46 @@
     "characterIds": [
       "chr-04013"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 24
+    },
     "jacket": "../jackets/m0409.png",
     "audio": "../audio/m0409.mp3"
+  },
+  {
+    "id": "m0410",
+    "title": "Oh! Asmara",
+    "playingSeconds": 133,
+    "characterIds": [
+      "chr-03009"
+    ],
+    "difficulties": {
+      "easy": 1,
+      "normal": 9,
+      "hard": 15,
+      "expert": 23
+    },
+    "jacket": "../jackets/m0410.png",
+    "audio": "../audio/m0410.mp3"
+  },
+  {
+    "id": "m0411",
+    "title": "Kawayo",
+    "playingSeconds": 144,
+    "characterIds": [
+      "chr-00010"
+    ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 14,
+      "hard": 19,
+      "expert": 27
+    },
+    "jacket": "../jackets/m0411.png",
+    "audio": "../audio/m0411.mp3"
   },
   {
     "id": "m0412",
@@ -2393,6 +3817,12 @@
       "chr-00030",
       "chr-00037"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 10,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0412.png",
     "audio": "../audio/m0412.mp3"
   },
@@ -2403,6 +3833,12 @@
     "characterIds": [
       "chr-00037"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 13,
+      "hard": 20,
+      "expert": 28
+    },
     "jacket": "../jackets/m0413.png",
     "audio": "../audio/m0413.mp3"
   },
@@ -2413,6 +3849,12 @@
     "characterIds": [
       "chr-03006"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 18,
+      "expert": 26
+    },
     "jacket": "../jackets/m0459.png",
     "audio": "../audio/m0459.mp3"
   },
@@ -2423,6 +3865,12 @@
     "characterIds": [
       "chr-00015"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 25
+    },
     "jacket": "../jackets/m0462.png",
     "audio": "../audio/m0462.mp3"
   },
@@ -2433,6 +3881,12 @@
     "characterIds": [
       "chr-06002"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 17,
+      "expert": 25
+    },
     "jacket": "../jackets/m0524.png",
     "audio": "../audio/m0524.mp3"
   },
@@ -2450,6 +3904,12 @@
       "chr-00037",
       "chr-00039"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 13,
+      "hard": 22,
+      "expert": 27
+    },
     "jacket": "../jackets/m0525.png",
     "audio": "../audio/m0525.mp3"
   },
@@ -2460,6 +3920,12 @@
     "characterIds": [
       "chr-00030"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 11,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0526.png",
     "audio": "../audio/m0526.mp3"
   },
@@ -2471,6 +3937,12 @@
       "chr-04016",
       "chr-04017"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 11,
+      "hard": 17,
+      "expert": 24
+    },
     "jacket": "../jackets/m0527.png",
     "audio": "../audio/m0527.mp3"
   },
@@ -2481,6 +3953,12 @@
     "characterIds": [
       "chr-03002"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 18,
+      "expert": 24
+    },
     "jacket": "../jackets/m0528.png",
     "audio": "../audio/m0528.mp3"
   },
@@ -2491,6 +3969,12 @@
     "characterIds": [
       "chr-00037"
     ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 19,
+      "expert": 27
+    },
     "jacket": "../jackets/m0530.png",
     "audio": "../audio/m0530.mp3"
   },
@@ -2501,6 +3985,12 @@
     "characterIds": [
       "chr-00023"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 17,
+      "expert": 26
+    },
     "jacket": "../jackets/m0548.png",
     "audio": "../audio/m0548.mp3"
   },
@@ -2511,6 +4001,12 @@
     "characterIds": [
       "chr-00015"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 21,
+      "expert": 26
+    },
     "jacket": "../jackets/m0549.png",
     "audio": "../audio/m0549.mp3"
   },
@@ -2521,6 +4017,12 @@
     "characterIds": [
       "chr-03003"
     ],
+    "difficulties": {
+      "easy": 2,
+      "normal": 9,
+      "hard": 16,
+      "expert": 25
+    },
     "jacket": "../jackets/m0550.png",
     "audio": "../audio/m0550.mp3"
   },
@@ -2531,6 +4033,12 @@
     "characterIds": [
       "chr-00007"
     ],
+    "difficulties": {
+      "easy": 6,
+      "normal": 11,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0551.png",
     "audio": "../audio/m0551.mp3"
   },
@@ -2541,6 +4049,12 @@
     "characterIds": [
       "chr-03007"
     ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 19,
+      "expert": 26
+    },
     "jacket": "../jackets/m0552.png",
     "audio": "../audio/m0552.mp3"
   },
@@ -2551,6 +4065,12 @@
     "characterIds": [
       "chr-04012"
     ],
+    "difficulties": {
+      "easy": 3,
+      "normal": 10,
+      "hard": 18,
+      "expert": 27
+    },
     "jacket": "../jackets/m0726.png",
     "audio": "../audio/m0726.mp3"
   }

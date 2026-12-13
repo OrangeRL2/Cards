@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const axios = require('axios');
 const config = require('../config.json');
+const { buildCharacterMap, withSongPerformers, difficultyOptions } = require('./guessSongHints');
 
 const DATA_DIR = path.join(process.cwd(), 'images', 'guess', 'data');
 const SONGS_FILE = path.join(DATA_DIR, 'songs.json');
@@ -47,18 +48,41 @@ function buildData() {
   const songsRaw = readJson(SONGS_FILE);
   const cardsRaw = readJson(CARDS_FILE);
 
+  const characterMap = buildCharacterMap(Array.isArray(cardsRaw) ? cardsRaw : []);
   const songs = (Array.isArray(songsRaw) ? songsRaw : [])
     .filter(s => s && s.id && s.title)
-    .map(s => ({
+    .map(s => withSongPerformers({
       id: String(s.id),
       title: String(s.title),
       length: Number(s.playingSeconds || s.length || 0),
       playingSeconds: Number(s.playingSeconds || s.length || 0),
       characterIds: Array.isArray(s.characterIds) ? s.characterIds : [],
+      // Keep the performer metadata needed for the knowledge-based generation hint.
+      // No extra network calls; all of this comes from the existing songs.json.
+      artists: s.artists,
+      artist: s.artist,
+      artistNames: s.artistNames,
+      artistName: s.artistName,
+      performers: s.performers,
+      performerNames: s.performerNames,
+      performer: s.performer,
+      singers: s.singers,
+      singer: s.singer,
+      vocalists: s.vocalists,
+      vocals: s.vocals,
+      vocal: s.vocal,
+      members: s.members,
+      characterNames: s.characterNames,
+      generation: s.generation,
+      gen: s.gen,
+      credits: s.credits,
+      metadata: s.metadata,
       jacket: `jacket:${s.id}`,
-      difficulties: Array.isArray(s.difficulties) ? s.difficulties : [],
-    }));
+      difficulties: difficultyOptions(s),
+    }, characterMap));
 
+  const incomplete = songs.filter(s => s.difficulties.length !== 4);
+  if (incomplete.length) console.warn(`[guess] chart difficulty coverage: ${songs.length - incomplete.length}/${songs.length} songs have all four levels; refresh songs.json using the Guess updater`);
   const cards = (Array.isArray(cardsRaw) ? cardsRaw : [])
     .filter(c => c && c.assetId && c.member)
     .map(c => ({

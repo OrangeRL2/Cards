@@ -91,7 +91,7 @@ function hubPayload(session, userId, stats) {
       .setDescription('Choose a feature below. You can also skip this hub with `/holodori combine` or `/holodori guess`.')
       .addFields(
         { name: 'Combine Cards', value: `Spend **${COMBINE.cost} × 3★** for a 4★/5★ roll.\nUsable spare copies: **${stats.spare}** (${stats.all} if last copies are allowed).`, inline: false },
-        { name: 'Personal Guess', value: `Summons remaining today (JST): **${stats.unlimited ? 'Unlimited' : `${Math.max(0, 2 - stats.summons)}/2`}**.\n60 seconds, unlimited guesses, wrong answers reduce possible rewards. Only you can answer.`, inline: false },
+        { name: 'Personal Guess', value: `Summons remaining today (JST): **${stats.unlimited ? 'Unlimited' : `${Math.max(0, 2 - stats.summons)}/2`}**.\n60 seconds, three wrong guesses, only you can answer.`, inline: false },
         { name: 'Memories (MEM)', value: '**Release date: TBD** — recipe preview only.', inline: false },
       )],
     components: [row(
@@ -126,7 +126,7 @@ function guessMenuPayload(session, userId, stats) {
     content: null,
     embeds: [new EmbedBuilder().setTitle('Holodori — Personal Guess').setColor(0x5ab3f4)
       .setDescription(`Summons remaining today (JST): **${stats.unlimited ? 'Unlimited' : `${Math.max(0, 2 - stats.summons)}/2`}**\n\n` +
-        '**Rules:** 60 seconds, unlimited guesses, summoner-only answers. A summon counts even if you fail.\n\n**Wrong-answer penalties:**\n1 wrong: No signed 5★.\n2 wrong: No 5★.\n3+ wrong: Only 3★ remains.\n' +
+        '**Rules:** 60 seconds, three wrong guesses, summoner-only answers. A summon counts even if you fail.\n' +
         (stats.unlimited ? '' : 'Winning also counts toward the existing two rewarded Guess wins per day.\n\n') +
         `**Reward multipliers (4★/5★):**\n` +
         `Random: ${guessModeMultiplierLabel('random')}\n` +
@@ -134,7 +134,8 @@ function guessMenuPayload(session, userId, stats) {
         `Song: ${guessModeMultiplierLabel('song')}\n` +
         `Holomem: ${guessModeMultiplierLabel('holomem')}\n` +
         `BW (grayscale Jacket): ${guessModeMultiplierLabel('bw')}\n` +
-        `30px (tiny Jacket crop): ${guessModeMultiplierLabel('30px')}\n\n` +
+        `30px (tiny Jacket crop): ${guessModeMultiplierLabel('30px')}\n` +
+        `BW + 30px (combined): ${guessModeMultiplierLabel('bw30px')}\n\n` +
         'Select a mode to post your personal challenge in this channel.')],
     components: [row(
       navButton(session, userId, 'guess-random', 'Random', ButtonStyle.Primary, out),
@@ -144,6 +145,7 @@ function guessMenuPayload(session, userId, stats) {
     ), row(
       navButton(session, userId, 'guess-bw', `BW (${guessModeMultiplierLabel('bw')})`, ButtonStyle.Secondary, out),
       navButton(session, userId, 'guess-30px', `30px (${guessModeMultiplierLabel('30px')})`, ButtonStyle.Secondary, out),
+      navButton(session, userId, 'guess-bw30px', `BW+30px (${guessModeMultiplierLabel('bw30px')})`, ButtonStyle.Secondary, out),
     ), navRow(session, userId)],
   };
 }
@@ -303,6 +305,7 @@ module.exports = {
           { name: 'Holomem', value: 'holomem' },
           { name: 'BW (Black & White Jacket)', value: 'bw' },
           { name: '30px (Tiny Jacket Crop)', value: '30px' },
+          { name: 'BW + 30px (Combined Jacket)', value: 'bw30px' },
         )))
     .addSubcommand(s => s.setName('memories')
       .setDescription('Preview upcoming MEM collab recipes (release TBD).')),

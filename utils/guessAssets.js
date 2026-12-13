@@ -14,7 +14,7 @@ function hasFfmpeg() {
   }
 }
 
-async function cropSquare(buffer, { size = 250, grayscale = false } = {}) {
+async function cropSquare(buffer, { size = 250, grayscale = false, region = null } = {}) {
   const img = sharp(buffer, { failOn: 'none' });
   const meta = await img.metadata();
   const width = Number(meta.width || 0);
@@ -24,9 +24,26 @@ async function cropSquare(buffer, { size = 250, grayscale = false } = {}) {
   const side = Math.max(1, Math.min(size, width, height));
   const left = Math.floor(Math.random() * (width - side + 1));
   const top = Math.floor(Math.random() * (height - side + 1));
+  if (region) Object.assign(region, { left, top, side, width, height, grayscale });
   let out = sharp(buffer, { failOn: 'none' }).extract({ left, top, width: side, height: side });
   if (grayscale) out = out.grayscale();
   return out.png().toBuffer();
+}
+
+// Expand around the original crop, without changing the black-and-white rule.
+// Cap the expanded square below the full image wherever possible.
+async function expandCrop(buffer, region) {
+  const { left, top, side, width, height, grayscale } = region;
+  const limit = Math.min(width, height);
+  const desired = Math.max(side + 1, Math.round(side * (side <= 30 ? 4 : 1.6)));
+  const next = Math.min(desired, Math.max(side, Math.floor(limit * 0.85)));
+  if (next <= side) return null;
+  const x = Math.max(0, Math.min(width - next, Math.round(left + (side - next) / 2)));
+  const y = Math.max(0, Math.min(height - next, Math.round(top + (side - next) / 2)));
+  let image = sharp(buffer, { failOn: 'none' }).extract({ left: x, top: y, width: next, height: next });
+  if (grayscale) image = image.grayscale();
+  if (next < 250) image = image.resize(250, 250, { kernel: sharp.kernel.nearest });
+  return image.png().toBuffer();
 }
 
 // Show a very small crop at a visible Discord attachment size while
@@ -141,4 +158,4 @@ async function clipMp3(inputBuffer, startSeconds, durationSeconds) {
   }
 }
 
-module.exports = { hasFfmpeg, cropSquare, upscaleNearest, unsquishCard, clipMp3 };
+module.exports = { hasFfmpeg, cropSquare, expandCrop, upscaleNearest, unsquishCard, clipMp3 };

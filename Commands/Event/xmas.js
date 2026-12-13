@@ -301,11 +301,10 @@ function adventCalendarView(s, data, now = new Date()) {
   const available = Advent.availableDays(data.adventClaims, now);
   const availableSet = new Set(available);
   const missed = available.filter(n => n < day);
-  const openedToday = Advent.claimsToday(data.adventClaims, now);
   const grid = Array.from({ length: 20 }, (_, i) => {
     const n = i + 1;
     const status = numbered.has(n) ? '✅' : n > Advent.dayFor(now) ? '🔒' :
-      !day ? '⬜' : availableSet.has(n) ? (n === day ? '🎁' : '📦') : '⏳';
+      !day ? '⬜' : availableSet.has(n) ? (n === day ? '🎁' : '📦') : '⬜';
     return `\`${String(n).padStart(2, '0')}\` ${status}`;
   });
   const rows = [];
@@ -328,14 +327,13 @@ function adventCalendarView(s, data, now = new Date()) {
         description: n === 13 ? 'Christmas Eve special' : n === 14 ? 'Christmas Day choice of Padoru 11–17' : 'Open this missed present',
       })))));
   }
-  const dailyText = day ? `**Opened today:** ${openedToday}/${Advent.MAX_DAILY_CLAIMS}` : '';
   return screen(embed('Christmas 2026 — Gift Calendar',
     '**20 gifts · December 12–31, 2026**\n\n' +
     rows.join('\n') + '\n\n' +
-    `**Opened:** ${numbered.size}/20\n${footer}${dailyText ? `\n${dailyText}` : ''}\n\n` +
+    `**Opened:** ${numbered.size}/20\n${footer}\n\n` +
     (Advent.dayFor(now) > 20 ? '✅ Opened · ⬜ Unclaimed · 🔒 Upcoming' :
-      '✅ Opened · 🎁 Today · 📦 Catch-up available · ⏳ Daily limit reached · 🔒 Upcoming') + '\n\n' +
-    'Open up to **2 gifts per JST day** when catching up. Missed gifts stay available until December 31. ' +
+      '✅ Opened · 🎁 Today · 📦 Catch-up available · 🔒 Upcoming') + '\n\n' +
+    'Open **all previously unlocked gifts** whenever you like. Missed gifts stay available until December 31. ' +
     'Future presents cannot be opened early.'),
     [...buttons, ...back(s)]);
 }
@@ -364,6 +362,7 @@ function adventRewardList(receipt, secret = false) {
   const lines = [];
   if (receipt.eventPulls) lines.push(`**${receipt.eventPulls} Event Pulls**`);
   if (receipt.fans) lines.push(`**${receipt.fans.toLocaleString('en-US')} Fans**`);
+  if (receipt.guessAttempts) lines.push(`**+${receipt.guessAttempts} Bonus Holodori Guess** (saved until used)`);
   for (const card of cards) lines.push(`**[${card.rarity}] ${card.name}** ×${card.count}`);
   return lines.join('\n') || 'Your wrapped present is ready.';
 }
@@ -496,7 +495,7 @@ async function startAdventDebugPreview(interaction, userId) {
         }
         if (!available.includes(target)) {
           await c.update(adventDebugFrame(errorView(session,
-            'That simulated present is locked, or the two-gifts-per-day limit was reached.', 'advent')));
+            'That simulated present is locked or already opened.', 'advent')));
           return;
         }
         if (target === 14 && !(Number.isInteger(cardChoice) && cardChoice >= 11 && cardChoice <= 17)) {
