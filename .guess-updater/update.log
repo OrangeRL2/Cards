@@ -9833,3 +9833,111 @@ cards.json: /usr/share/nginx/html/images/guess/data/cards.json
 [guess-controller] Local Guess manifests:
 -rw-r--r-- 1 nana0411 nana0411 29K Dec  7 10:15 /home/nana0411/4newCards/Cards/images/guess/data/cards.json
 -rw-r--r-- 1 nana0411 nana0411 52K Dec  7 10:15 /home/nana0411/4newCards/Cards/images/guess/data/songs.json
+
+============================================================
+[guess-controller] 2026-12-14T11:18:27+09:00
+============================================================
+[guess-controller] Refreshing own Holodori master...
+============================================================
+1. CHECKING LIVE MASTER
+============================================================
+Fetching Master/Get...
+[master] app version 1.3.1 (HolodoriDB Global metadata)
+Master version: f3183ebf39419e79f16f3aed9b85300922023160b207dc90f12c39e8a4314f99
+Master packs: 394
+
+========================================================================
+UPDATE COMPLETE
+========================================================================
+Cards: 215
+Lang rows: 215
+Missing names: 0
+Snapshot: snapshots/f3183ebf39419e79f16f3aed9b85300922023160b207dc90f12c39e8a4314f99.json
+Latest: latest.json
+
+=== DIFF ===
+Added: 0
+Removed: 0
+Changed: 0
+
+============================================================
+2. SYNCING NEW CARDS TO ASSET WATCHER
+============================================================
+
+New pending cards: 0
+Total tracked cards: 34
+Updated: /home/nana0411/holodori-own/pending_cards.json
+
+============================================================
+3. CHECKING PENDING ASSETS
+============================================================
+No cards are waiting for assets.
+[guess-controller] Master before: e3c663d672b9f9f8eeb87eec60115f4ce37bc4de43ff405fcd1557242395dd54
+[guess-controller] Master after : f3183ebf39419e79f16f3aed9b85300922023160b207dc90f12c39e8a4314f99
+[guess-controller] Refreshing Holodori asset catalog...
+[catalog] appver: using 1.3.1
+[catalog] app version 1.3.1
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /tmp/holodori-catalog-refresh
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+[guess-controller] Changes: MASTER=1 CATALOG=1 FORCE=0
+[guess-controller] Updating/organizing local Holodori cards from own master...
+Holodori card update check started
+Live master source: /home/nana0411/holodori-own/master-client/latest.json
+$ git pull --ff-only
+Already up to date.
+Master version: f3183ebf39419e79f16f3aed9b85300922023160b207dc90f12c39e8a4314f99
+Asset tools changed: False
+No card differences available. No card assets were downloaded.
+[guess-controller] Syncing ★★★ / ★★★★ / ★★★★★ into local bot...
+[guess-controller] Ensuring remote HOLODORI directories exist...
+[guess-controller] Syncing HOLODORI card folders to OPC...
+[guess-controller] Sending fresh catalog to OPC...
+[guess-controller] Sending fresh master data to OPC...
+[guess-controller] Running OPC Guess updater...
+From https://github.com/HolodoriDB/holodori-db-eng-diff
+   093267b..bdab97d  main       -> origin/main
+[guess-update] DB changed: 093267bbb6ef6240c2f5a4c72ec453f54df57e62 -> bdab97d063de4a9f3d2824c6e15c97d21c1202b9
+Updating 093267b..bdab97d
+Fast-forward
+ LangMission_Eng.json | 2 +-
+ Music.json           | 4 ++--
+ version.txt          | 2 +-
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+=== GUESS FULL UPDATE ===
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/jackets --filter ^img_music_jacket_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /home/opc/guess-updater/work/_raw/jackets
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/audio --filter ^music_short_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /home/opc/guess-updater/work/_raw/audio
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+Cards in DB: 215
+Cards hosted: 215
+Missing hosted cards: 0
+$ /home/opc/guess-updater/.venv/bin/holodori download /home/opc/guess-updater/work/_raw/cards --filter ^img_card_full_ --no-overwrite --catalog /home/opc/guess-updater/octo_list.json
+[download] revision 124: 28104 bundles, 20718 resources
+[download] downloading 0 files to /home/opc/guess-updater/work/_raw/cards
+0file [00:00, ?file/s]0file [00:00, ?file/s]
+cards.json rows: 215
+Complete song difficulties: 250/250
+
+=== COMPLETE ===
+Songs manifest: 250
+New jackets: 0; failures: 0
+New audio:   0; failures: 0
+New cards:   0; failures: 0
+Hosted cards: 215
+songs.json: /usr/share/nginx/html/images/guess/data/songs.json
+cards.json: /usr/share/nginx/html/images/guess/data/cards.json
+[guess-controller] Fixing Guess web permissions...
+[guess-controller] Copying fresh Guess JSON manifests back to bot...
+[guess-controller] Finished successfully.
+[guess-controller] Local HOLODORI counts:
+  ★★★: 54
+  ★★★★: 54
+  ★★★★★: 214
+[guess-controller] Local Guess manifests:
+-rw-r--r-- 1 nana0411 nana0411 29K Dec 14 11:18 /home/nana0411/4newCards/Cards/images/guess/data/cards.json
+-rw-r--r-- 1 nana0411 nana0411 77K Dec 14 11:18 /home/nana0411/4newCards/Cards/images/guess/data/songs.json
