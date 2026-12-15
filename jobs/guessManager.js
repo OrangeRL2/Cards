@@ -12,17 +12,21 @@ const config = require('../config.json');
 const User = require('../models/User');
 const GuessChallenge = require('../models/GuessChallenge');
 const HolodoriPersonalGuessDay = require('../models/HolodoriPersonalGuessDay');
+const HolodoriGuessAnswerDay = require('../models/HolodoriGuessAnswerDay');
 const HOLDO_GUESS = require('../config/holodoriPersonalGuess');
 const holo = require('../utils/guessHolodoriClient');
 const { cropSquare, expandCrop, upscaleNearest, unsquishCard, clipMp3, hasFfmpeg } = require('../utils/guessAssets');
 const { bestMatch } = require('../utils/guessMatcher');
-const { generationHint, difficultyHint, memberGeneration, lengthHint } = require('../utils/guessSongHints');
+const { generationHint, difficultyHint, difficultyOptions, memberGeneration, lengthHint } = require('../utils/guessSongHints');
 const halEvent = require('../utils/halEvent');
 const { optimizedInteractionPayload } = require('../utils/localizeInteractionEmbeds');
 const { pickHolodoriLoginReward, buildHolodoriImageUrl } = require('../utils/holodoriLoginReward');
 
 const GUESS_PREFIX = '-';
 const BUFF_ADMIN_ID = '153551890976735232';
+const YANDERE_ROLE_ID = '844054364033384470';
+const EXPERT_HINT_ROLE_ID = YANDERE_ROLE_ID;
+const YANDERE_DAILY_ANSWER_LIMIT = 10;
 // Owner-only buff is independent of the channel where the admin command is sent.
 // An outstanding buff targets the next automatic reward challenge in any Guess channel.
 let pendingAutomaticBuff = null;
@@ -52,6 +56,21 @@ const activePersonalRounds = new Map();
 const PERSONAL_SECONDS = 60;
 const PERSONAL_DAILY_SUMMONS = 2;
 const UNLIMITED_PERSONAL_USERS = new Set(HOLDO_GUESS.unlimitedUserIds.map(String));
+// Snapshot the specific privileged role at personal-round creation. Discord.js
+// exposes either a GuildMember role cache or raw API member role IDs.
+function hasExpertHintRole(member) {
+  const roles = member?.roles;
+  return Array.isArray(roles)
+    ? roles.includes(EXPERT_HINT_ROLE_ID)
+    : Boolean(roles?.cache?.has(EXPERT_HINT_ROLE_ID));
+}
+
+function jacketDifficultyHint(round, song) {
+  if (round.kind !== 'personal' || !round.forceExpertHint) return difficultyHint(song);
+  const expert = difficultyOptions(song).find(d => d.type.toLowerCase() === 'expert');
+  return expert ? `**Expert Lv ${expert.level}**` : 'Expert chart difficulty metadata is not available for this song.';
+}
+
 function hasUnlimitedPersonalGuesses(userId) {
   return UNLIMITED_PERSONAL_USERS.has(String(userId));
 }
@@ -424,6 +443,7 @@ async function startPersonalGuess(interaction, mode = 'random') {
     // Store what the player actually selected. Random must keep 1.0x odds
     // even when the drawn challenge happens to be Jacket.
     round.requestedMode = requestedMode;
+    round.forceExpertHint = choice === 'jacket' && hasExpertHintRole(interaction.member);
     dayJST = jstDayKey();
     let usage = null;
     if (!unlimited) {
@@ -536,6 +556,62 @@ async function completePersonalRound(round, channel, reason, winnerMessage = nul
   const responder = winnerMessage || channel;
   const send = winnerMessage ? responder.reply.bind(responder) : responder?.send?.bind(responder);
   if (send) await send(await optimizedInteractionPayload({ embeds: [embed], allowedMentions: { parse: [] } })).catch(() => {});
+}
+
+// Reserve one shared use atomically. The built-in unique _id prevents
+// competing requests from creating separate counters for the same day.
+async function reserveYandereAnswer(day) {
+  try {
+    await HolodoriGuessAnswerDay.updateOne(
+      { _id: day }, { $setOnInsert: { used: 0 } }, { upsert: true }
+    ).exec();
+  } catch (err) {
+    if (err?.code !== 11000) throw err;
+  }
+  return HolodoriGuessAnswerDay.findOneAndUpdate(
+    { _id: day, used: { $lt: YANDERE_DAILY_ANSWER_LIMIT } },
+    { $inc: { used: 1 } }, { new: true }
+  ).lean().exec();
+}
+
+async function revealYandereGuessAnswer(message) {
+  if (!message?.guildId || message.author?.bot || !hasExpertHintRole(message.member)) return;
+  const reply = content => message.reply({ content, allowedMentions: { parse: [] } });
+  const userId = String(message.author.id);
+  const round = activePersonalRounds.get(userId);
+  if (!round || String(round.channelId) !== String(message.channelId || message.channel?.id) ||
+      String(round.guildId) !== String(message.guildId) || round.resolving || roundExpired(round)) {
+    return reply('You need an active personal Guess in this channel to use `!guessanswer`.');
+  }
+  if (round.yandereAnswerPending) return reply('An answer request is already being processed.');
+  round.yandereAnswerPending = true;
+  const day = jstDayKey();
+  let reserved = false;
+  let delivered = false;
+  try {
+    const usage = await reserveYandereAnswer(day);
+    if (!usage) return await reply('All **10/10** shared Yandere answers have been used today. Resets at midnight JST.');
+    reserved = true;
+    // The round can end while the database request is pending. Never reveal
+    // an expired or replaced round, and release the reserved use in that case.
+    if (!roundIsActive(round) || round.resolving || roundExpired(round)) {
+      return await reply('Your personal Guess has already ended. No answer use was consumed.');
+    }
+    const remaining = Math.max(0, YANDERE_DAILY_ANSWER_LIMIT - usage.used);
+    const answer = String(round.answerName).replace(/([\\`*_~|])/g, '\\$1');
+    await reply(`**Guess Answer:** ${answer}\n\n**Yandere answers remaining today:** ${remaining}/${YANDERE_DAILY_ANSWER_LIMIT}`);
+    delivered = true;
+  } catch (err) {
+    console.error('[guess] Yandere answer request failed:', err);
+    await reply('Could not reveal the answer. Please try again.').catch(() => {});
+  } finally {
+    if (reserved && !delivered) {
+      await HolodoriGuessAnswerDay.updateOne(
+        { _id: day, used: { $gt: 0 } }, { $inc: { used: -1 } }
+      ).exec().catch(err => console.error('[guess] Yandere answer refund failed:', err));
+    }
+    round.yandereAnswerPending = false;
+  }
 }
 
 async function handlePersonalMessage(message, round, content) {
@@ -1034,7 +1110,7 @@ async function hintForRound(round) {
         lines.push(`**Hint 1 — Generation:** ${round.meta.generationHint || 'Unavailable'}`);
       }
       if (stage >= 2) {
-        if (round.meta.randomDifficultyHint === undefined) round.meta.randomDifficultyHint = difficultyHint(song);
+        if (round.meta.randomDifficultyHint === undefined) round.meta.randomDifficultyHint = jacketDifficultyHint(round, song);
         lines.push(`**Hint 2 — Chart difficulty:** ${round.meta.randomDifficultyHint}`);
       }
       if (stage >= 3) lines.push(`**Hint 3 — Song length:** ${lengthHint(song)}`);
@@ -1507,6 +1583,7 @@ module.exports = {
   scheduleNextAutomatic,
   handleMessage,
   buffGuess,
+  revealYandereGuessAnswer,
   clearAllGuesses,
   slashHint,
   slashTime,
