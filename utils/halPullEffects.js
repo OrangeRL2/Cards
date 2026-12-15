@@ -153,8 +153,8 @@ function modifyPack(pack, context, { forceMagician = false } = {}) {
 }
 
 async function halIndependentSecondPack({ userId, useSpecial, drawPackSpecial, specialToken,
-  bossBias, bossDraw, normalDraw, rateMultiplier, summerIsland, context }) {
-  const opts = { forceSEC: false, rateMultiplier, summerIsland };
+  bossBias, bossDraw, normalDraw, rateMultiplier, channelRateMultiplier, summerIsland, context }) {
+  const opts = { forceSEC: false, rateMultiplier, channelRateMultiplier, summerIsland };
   const extra = !useSpecial && bossBias?.biased && bossBias?.drawToken
     ? await bossDraw(userId, bossBias.drawToken, opts)
     : (useSpecial && drawPackSpecial && specialToken

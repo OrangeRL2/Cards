@@ -725,7 +725,7 @@ const frozen = isFrozen(discordUserId, member);
           if (!useSpecial && bossChannelBias && bossChannelBias.biased && bossChannelBias.drawToken) {
             drawnPack = await drawPackBoss(discordUserId, bossChannelBias.drawToken, {
             forceSEC,
-            rateMultiplier: pullChannelContext.rateMultiplier * halRateFactor,
+            rateMultiplier: halRateFactor, channelRateMultiplier: pullChannelContext.rateMultiplier,
             summerIsland: summerContext?.summerActive ? summerContext.island : null,
           });
           } else if (useSpecial) {
@@ -734,12 +734,12 @@ const frozen = isFrozen(discordUserId, member);
             if (!drawPackSpecial || !packToken) throw new Error('Special draw unavailable');
             drawnPack = await drawPackSpecial(discordUserId, packToken, {
             forceSEC,
-            rateMultiplier: pullChannelContext.rateMultiplier * halRateFactor,
+            rateMultiplier: halRateFactor, channelRateMultiplier: pullChannelContext.rateMultiplier,
           });
           } else {
             drawnPack = await drawPack(discordUserId, null, {
             forceSEC,
-            rateMultiplier: pullChannelContext.rateMultiplier * halRateFactor,
+            rateMultiplier: halRateFactor, channelRateMultiplier: pullChannelContext.rateMultiplier,
             summerIsland: summerContext?.summerActive
               ? summerContext.island
               : null,
@@ -761,7 +761,7 @@ const frozen = isFrozen(discordUserId, member);
           if (halTarot?.number === 20) {
             const second = await halPull.halIndependentSecondPack({ userId: discordUserId, useSpecial, drawPackSpecial,
         specialToken: useSpecial ? String(consumeResult.packGrants[packIndex]?.displayLabel || consumeResult.packGrants[packIndex]?.label || '') : specialDrawToken, bossBias: bossChannelBias, bossDraw: drawPackBoss,
-        normalDraw: drawPack, rateMultiplier: pullChannelContext.rateMultiplier * halRateFactor,
+        normalDraw: drawPack, rateMultiplier: halRateFactor, channelRateMultiplier: pullChannelContext.rateMultiplier,
         summerIsland: summerContext?.summerActive ? summerContext.island : null, context: halContext });
             candyEarned += candyForPack(second);
             drawnPack.push(...second);

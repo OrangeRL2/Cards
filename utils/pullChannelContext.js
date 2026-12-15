@@ -1,6 +1,7 @@
 'use strict';
 
 // Discord API channel types: announcement/public/private thread, forum, media.
+const THREAD_RATE_MULTIPLIER = 0.20;
 const THREAD_TYPES = new Set([10, 11, 12]);
 const CHANNEL_TYPES = new Set([0, 1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 15, 16]);
 const FORUM_TYPES = new Set([15, 16]);
@@ -14,7 +15,7 @@ function classify(channel, id) {
   return {
     inThread,
     validationChannelId: isThread && parentId ? String(parentId) : id,
-    rateMultiplier: inThread ? 0 : 1,
+    rateMultiplier: inThread ? THREAD_RATE_MULTIPLIER : 1,
     channelType: channel.type,
     channelResolved: true,
     needsParent: isThread && !parentId,
@@ -48,7 +49,7 @@ async function getPullChannelContext(interaction) {
   return {
     inThread: true,
     validationChannelId: id,
-    rateMultiplier: 0,
+    rateMultiplier: THREAD_RATE_MULTIPLIER,
     channelType: null,
     channelResolved: false,
     needsParent: false,

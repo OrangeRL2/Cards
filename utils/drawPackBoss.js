@@ -125,6 +125,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
   const results = [];
   const profile = getUserProfile(userId);
   const rateMultiplier = Number.isFinite(Number(opts?.rateMultiplier)) ? Math.max(0, Number(opts.rateMultiplier)) : 1;
+  const channelRateMultiplier = opts?.channelRateMultiplier ?? 1;
   const summerIsland = normalizeIsland(opts?.summerIsland);
 
   // Common slots (4)
@@ -132,6 +133,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
   {
     let options = buildSlotOptions(commonSlot1Base, profile.pullRate, getOverrides(profile, 'boss', 'common1'));
     options = applyFinalRateMultiplier(options, rateMultiplier);
+    options = applyFinalRateMultiplier(options, channelRateMultiplier);
     const rarity = pickWeighted(options);
     const file = await pickForSlot(rarity, bossLabel, summerIsland);
     results.push({ rarity, file });
@@ -141,6 +143,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
   {
     let options = buildSlotOptions(commonSlot2Base, profile.pullRate, getOverrides(profile, 'boss', 'common2'));
     options = applyFinalRateMultiplier(options, rateMultiplier);
+    options = applyFinalRateMultiplier(options, channelRateMultiplier);
     const rarity = pickWeighted(options);
     const file = await pickForSlot(rarity, bossLabel, summerIsland);
     results.push({ rarity, file });
@@ -150,6 +153,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
   {
     let options = buildSlotOptions(commonSlot3Base, profile.pullRate, getOverrides(profile, 'boss', 'common3'));
     options = applyFinalRateMultiplier(options, rateMultiplier);
+    options = applyFinalRateMultiplier(options, channelRateMultiplier);
     const rarity = pickWeighted(options);
     const file = await pickForSlot(rarity, bossLabel, summerIsland);
     results.push({ rarity, file });
@@ -159,6 +163,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
   {
     let options = buildSlotOptions(commonSlot4Base, profile.pullRate, getOverrides(profile, 'boss', 'common4'));
     options = applyFinalRateMultiplier(options, rateMultiplier);
+    options = applyFinalRateMultiplier(options, channelRateMultiplier);
     const rarity = pickWeighted(options);
     const file = await pickForSlot(rarity, bossLabel, summerIsland);
     results.push({ rarity, file });
@@ -175,6 +180,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
     const slotName = `uncommon${i + 1}`;
     let options = buildSlotOptions(uncommonSlotBases[i], profile.pullRate, getOverrides(profile, 'boss', slotName));
     options = applyFinalRateMultiplier(options, rateMultiplier);
+    options = applyFinalRateMultiplier(options, channelRateMultiplier);
     const rarity = pickWeighted(options);
     const file = await pickForSlot(rarity, bossLabel, summerIsland);
     results.push({ rarity, file });
@@ -188,6 +194,7 @@ async function drawPackBoss(userId, bossLabel, opts = {}) {
 
     let options = buildSlotOptions(rareBase, profile.pullRate, baseOverrides);
     options = applyFinalRateMultiplier(options, rateMultiplier);
+    options = applyFinalRateMultiplier(options, channelRateMultiplier);
     if (pityOverrides) {
       options = applyAbsoluteOverrides(options, pityOverrides);
     }

@@ -164,16 +164,12 @@ function chooseRarityAndFile(options, userId, useSpecialRates, summerIsland) {
   return { rarity, file };
 }
 
-/**
- * In threads/forum posts, rateMultiplier=0 means base-rarity-only.
- * buildSlotOptions applies absolute profile overrides after scaling; lock the
- * final table as well so those overrides cannot re-enable rare results.
- * Guaranteed SEC pity is handled separately by the rare slot.
- */
-function enforceThreadBaseOnly(options, rateMultiplier, guaranteed = false) {
-  return rateMultiplier === 0 && !guaranteed
-    ? applyFinalRateMultiplier(options, 0)
-    : options;
+// Apply the channel penalty after all profile overrides. Preserve the legacy
+// zero-rate lock for callers that do not pass a separate channel multiplier.
+function applyChannelPenalty(options, rateMultiplier, channelRateMultiplier, guaranteed = false) {
+  if (guaranteed) return options;
+  const multiplier = rateMultiplier === 0 ? 0 : channelRateMultiplier;
+  return applyFinalRateMultiplier(options, multiplier);
 }
 
 async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
@@ -206,16 +202,13 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
   const profile = getUserProfile(userId);
   const summerIsland = normalizeIsland(opts?.summerIsland);
 
-  // Stack the contextual forum/thread nerf on top of the user's own pullRate.
-  // 1.00 * 0.20 = 0.20
-  // 0.66 * 0.20 = 0.132
-  // 0.50 * 0.20 = 0.10
-  // 0.33 * 0.20 = 0.066
+  // Non-channel rate modifiers are applied before absolute profile overrides.
   const requestedRateMultiplier = Number(opts?.rateMultiplier);
   const contextRateMultiplier =
     Number.isFinite(requestedRateMultiplier) && requestedRateMultiplier >= 0
       ? requestedRateMultiplier
       : 1.0;
+  const channelRateMultiplier = opts?.channelRateMultiplier ?? 1;
 
   const effectivePullRate =
     Number(profile?.pullRate ?? 1.0) * contextRateMultiplier;
@@ -228,7 +221,7 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common1')
     );
-    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
+    const finalOptions = applyChannelPenalty(options, contextRateMultiplier, channelRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
@@ -248,7 +241,7 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common2')
     );
-    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
+    const finalOptions = applyChannelPenalty(options, contextRateMultiplier, channelRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
@@ -268,7 +261,7 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common3')
     );
-    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
+    const finalOptions = applyChannelPenalty(options, contextRateMultiplier, channelRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
@@ -288,7 +281,7 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', 'common4')
     );
-    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
+    const finalOptions = applyChannelPenalty(options, contextRateMultiplier, channelRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
@@ -314,7 +307,7 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       getOverrides(profile, 'normal', slotName)
     );
-    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier);
+    const finalOptions = applyChannelPenalty(options, contextRateMultiplier, channelRateMultiplier);
 
     results.push(
       chooseRarityAndFile(
@@ -344,7 +337,7 @@ async function drawPack(userId, useSpecialRatesOverride = null, opts = {}) {
       effectivePullRate,
       mergedOverrides
     );
-    const finalOptions = enforceThreadBaseOnly(options, contextRateMultiplier, Boolean(opts?.forceSEC));
+    const finalOptions = applyChannelPenalty(options, contextRateMultiplier, channelRateMultiplier, Boolean(opts?.forceSEC));
 
     results.push(
       chooseRarityAndFile(
