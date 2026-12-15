@@ -22,6 +22,7 @@ const { consumeSpecialPulls, refundSpecialPulls } = require('../../utils/special
 const PullLock = require('../../models/PullLock'); // per-user advisory lock (Mongo-backed)
 const { resolveCardColor, getAttributeEmoji } = require('../../config/holomemColor'); // for attribute emojis in pull results
 // === Draw functions ===
+const { getPullChannelContext, logThreadPullResult } = require('../../utils/pullChannelContext');
 const { drawPack } = require('../../utils/newWeightedDraw'); // normal draw
 const { drawPackBoss } = require('../../utils/drawPackBoss'); // boss-channel biased draw
 const { getBossChannelDrawToken } = require('../../utils/bossPullBias');
@@ -388,19 +389,7 @@ async function getInteractionRoleIds(interaction) {
 }
 
 
-function getPullChannelContext(interaction) {
-  const channel = interaction?.channel || null;
-  const inThread = Boolean(channel?.isThread?.());
-  const validationChannelId = inThread && channel?.parentId
-    ? String(channel.parentId)
-    : String(interaction?.channelId || '');
 
-  return {
-    inThread,
-    validationChannelId,
-    rateMultiplier: inThread ? 0.00 : 1.0,
-  };
-}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -517,7 +506,15 @@ const frozen = isFrozen(discordUserId, member);
       const amount = 1;
       const allowEvent = Boolean(interaction.options.getBoolean('event'));
       const useSpecial = Boolean(interaction.options.getBoolean('special'));
-      const pullChannelContext = getPullChannelContext(interaction);
+      const pullChannelContext = await getPullChannelContext(interaction);
+      if (!pullChannelContext) {
+        inFlightInteractions.delete(interaction.id);
+        await interaction.editReply({
+          content: 'Unable to verify this channel. Please try again later.',
+          embeds: [], components: [], attachments: [],
+        }).catch(() => null);
+        return;
+      }
 
       // --- Hello! A Brand New Summer! island validation ---
       // This runs before any pull is consumed. During the active event, every
@@ -815,6 +812,8 @@ const frozen = isFrozen(discordUserId, member);
         // The normal pull should still succeed if only the optional SUN roll fails.
         console.error('[pull] Summer bonus roll failed:', err);
       }
+
+      logThreadPullResult(interaction, pullChannelContext, pack, { useSpecial, forceSEC, tarot: halTarot?.number, specialToken: specialDrawToken });
 
       displayGuard.stage('writing drawn cards to inventory');
       // --- Persist cards + build page items ---
