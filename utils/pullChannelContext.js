@@ -8,35 +8,51 @@ const HIGH_RARITIES = new Set(['OSR', 'SY', 'UR', 'OUR', 'HR', 'BDAY', 'SEC']);
 
 function classify(channel, id) {
   if (!channel || String(channel.id) !== id || !CHANNEL_TYPES.has(channel.type)) return null;
-  const inThread = THREAD_TYPES.has(channel.type) || FORUM_TYPES.has(channel.type) || channel.isThread?.() === true;
-  if (THREAD_TYPES.has(channel.type) && !channel.parentId) return null;
+  const isThread = THREAD_TYPES.has(channel.type) || channel.isThread?.() === true;
+  const inThread = isThread || FORUM_TYPES.has(channel.type);
+  const parentId = channel.parentId ?? channel.parent_id;
   return {
     inThread,
-    validationChannelId: inThread && channel.parentId ? String(channel.parentId) : id,
+    validationChannelId: isThread && parentId ? String(parentId) : id,
     rateMultiplier: inThread ? 0 : 1,
     channelType: channel.type,
+    channelResolved: true,
+    needsParent: isThread && !parentId,
   };
 }
 
 async function getPullChannelContext(interaction) {
   const id = String(interaction?.channelId || '');
-  if (!id) return null;
-  let context = classify(interaction.channel, id);
-  if (context) return context;
-  // Use the actual Discord channel rather than treating an unresolved cache
-  // entry as a normal text channel. Failure stops the command before quota use.
-  try {
-    const channel = await interaction.client.channels.fetch(id, { force: true });
-    context = classify(channel, id);
-    if (context) {
-      console.info('[pull-channel] recovered uncached channel', { channelId: id, channelType: context.channelType, inThread: context.inThread });
-      return context;
+  const cached = classify(interaction?.channel, id);
+  if (cached && !cached.needsParent) return cached;
+
+  // Recover channel type/parent when Discord.js lacks a complete cache entry.
+  if (id) {
+    try {
+      const channel = await interaction.client.channels.fetch(id, { force: true });
+      const context = classify(channel, id);
+      if (context) {
+        console.info('[pull-channel] recovered channel', { channelId: id, channelType: context.channelType, inThread: context.inThread });
+        return context;
+      }
+    } catch (error) {
+      console.warn('[pull-channel] channel fetch failed', { channelId: id, error: error?.message });
     }
-  } catch (error) {
-    console.warn('[pull-channel] channel fetch failed', { channelId: id, error: error?.message });
   }
-  console.warn('[pull-channel] unable to classify channel', { channelId: id });
-  return null;
+
+  // Never reject a pull merely because Discord cannot resolve the channel.
+  // A missing parent still uses the thread ID for existing event validation.
+  // Unknown channel types must never receive unrestricted odds.
+  if (cached) return cached;
+  console.warn('[pull-channel] unresolved channel; using restricted rates', { channelId: id });
+  return {
+    inThread: true,
+    validationChannelId: id,
+    rateMultiplier: 0,
+    channelType: null,
+    channelResolved: false,
+    needsParent: false,
+  };
 }
 
 function logThreadPullResult(interaction, context, cards, details = {}) {
@@ -48,6 +64,7 @@ function logThreadPullResult(interaction, context, cards, details = {}) {
     interactionId: interaction.id,
     channelId: interaction.channelId,
     channelType: context.channelType,
+    channelResolved: context.channelResolved,
     ...details,
     rarities,
   });
