@@ -3843,6 +3843,22 @@
     "audio": "../audio/m0413.mp3"
   },
   {
+    "id": "m0415",
+    "title": "Bloomin'",
+    "playingSeconds": 102,
+    "characterIds": [
+      "chr-00012"
+    ],
+    "difficulties": {
+      "easy": 4,
+      "normal": 10,
+      "hard": 20,
+      "expert": 26
+    },
+    "jacket": "../jackets/m0415.png",
+    "audio": "../audio/m0415.mp3"
+  },
+  {
     "id": "m0459",
     "title": "Illusion Night",
     "playingSeconds": 126,
@@ -4057,6 +4073,22 @@
     },
     "jacket": "../jackets/m0552.png",
     "audio": "../audio/m0552.mp3"
+  },
+  {
+    "id": "m0553",
+    "title": "Heart＆Peace",
+    "playingSeconds": 124,
+    "characterIds": [
+      "chr-00036"
+    ],
+    "difficulties": {
+      "easy": 5,
+      "normal": 12,
+      "hard": 19,
+      "expert": 26
+    },
+    "jacket": "../jackets/m0553.png",
+    "audio": "../audio/m0553.mp3"
   },
   {
     "id": "m0726",

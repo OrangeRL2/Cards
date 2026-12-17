@@ -702,6 +702,12 @@
     "image": "../cards/04012-5-uniq-0087-00.png"
   },
   {
+    "assetId": "04012-5-uniq-0129-00",
+    "member": "Baelz",
+    "rarity": 5,
+    "image": "../cards/04012-5-uniq-0129-00.png"
+  },
+  {
     "assetId": "04014-5-uniq-0053-00",
     "member": "Bijou",
     "rarity": 5,
@@ -1146,6 +1152,12 @@
     "image": "../cards/00034-5-uniq-0090-00.png"
   },
   {
+    "assetId": "00034-5-uniq-0127-00",
+    "member": "Polka",
+    "rarity": 5,
+    "image": "../cards/00034-5-uniq-0127-00.png"
+  },
+  {
     "assetId": "06004-5-uniq-0060-00",
     "member": "Raden",
     "rarity": 5,
@@ -1180,6 +1192,12 @@
     "member": "Ririka",
     "rarity": 5,
     "image": "../cards/06003-5-uniq-0091-00.png"
+  },
+  {
+    "assetId": "06003-5-uniq-0128-00",
+    "member": "Ririka",
+    "rarity": 5,
+    "image": "../cards/06003-5-uniq-0128-00.png"
   },
   {
     "assetId": "03001-5-uniq-0033-00",
@@ -1240,6 +1258,12 @@
     "member": "Subaru",
     "rarity": 5,
     "image": "../cards/00012-5-uniq-0062-00.png"
+  },
+  {
+    "assetId": "00012-5-uniq-0126-00",
+    "member": "Subaru",
+    "rarity": 5,
+    "image": "../cards/00012-5-uniq-0126-00.png"
   },
   {
     "assetId": "00018-5-uniq-0004-00",
