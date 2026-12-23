@@ -535,7 +535,11 @@ async function startAdventDebugPreview(interaction, userId) {
       return;
     }
     if (previewBusy) {
-      await c.reply({ content: 'An action is already processing.', ephemeral: true }).catch(() => {});
+      if (c.customId.slice(prefix.length).startsWith('specialpage:')) {
+        await c.deferUpdate().catch(() => {});
+      } else {
+        await c.reply({ content: 'An action is already processing.', ephemeral: true }).catch(() => {});
+      }
       return;
     }
     previewBusy = true;
@@ -747,7 +751,11 @@ module.exports = {
         return;
       }
       if (busy) {
-        await c.reply({ content: 'An action is already processing.', ephemeral: true }).catch(() => {});
+        if (c.customId.slice(prefix.length).startsWith('specialpage:')) {
+          await c.deferUpdate().catch(() => {});
+        } else {
+          await c.reply({ content: 'An action is already processing.', ephemeral: true }).catch(() => {});
+        }
         return;
       }
       busy = true;
