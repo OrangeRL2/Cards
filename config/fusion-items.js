@@ -792,6 +792,18 @@ holoWitchesEV1: {
     ],
   },
 
+  KoZMy101: {
+    name: 'KoZMy 101',
+    rarity: 'COL',
+    image: 'KoZMy 101',
+    stock: -1,
+    requires: [
+      { rarity: 'SR', image: 'Lamy 101', count: 1 },
+      { rarity: 'SR', image: 'AZKi 101', count: 1 },
+      { rarity: 'SR', image: 'Koyori 102', count: 1 },
+    ],
+  },
+
 };
 
 module.exports = FUSION_ITEMS;

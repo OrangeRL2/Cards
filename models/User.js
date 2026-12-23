@@ -51,6 +51,8 @@ const xmas2AdventCardSchema = new Schema({
   name: { type: String, required: true },
   rarity: { type: String, required: true },
   count: { type: Number, default: 1 },
+  // Optional historical inventory count for special-pull result pages.
+  ownedCount: { type: Number, default: undefined },
 }, { _id: false, timestamps: false });
 const xmas2AdventClaimSchema = new Schema({
   day: { type: Number, required: true },
@@ -67,10 +69,19 @@ const xmas2AdventClaimSchema = new Schema({
   secretRevealedAt: { type: Date, default: null },
 }, { _id: false, timestamps: false });
 
+// Persistent Christmas pack receipts make the extra gifts one-time, even
+// when a player opens multiple hub sessions or switches bot hosts.
+const xmas2SpecialPullSchema = new Schema({
+  kind: { type: String, enum: ['eve', 'christmas'], required: true },
+  claimedAt: { type: Date, required: true },
+  cards: { type: [xmas2AdventCardSchema], default: [] },
+}, { _id: false, timestamps: false });
+
 const xmas2LedgerSchema = new Schema({
   claims: { type: Map, of: Number, default: () => ({}) },
   tickets: { type: [xmas2TicketSchema], default: [] },
   adventClaims: { type: [xmas2AdventClaimSchema], default: [] },
+  specialPulls: { type: [xmas2SpecialPullSchema], default: [] },
 }, { _id: false, timestamps: false });
 
 const userSchema = new Schema({

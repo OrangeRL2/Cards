@@ -8,6 +8,7 @@ const {
 } = require('discord.js');
 const User = require('../../models/User');
 const HolodoriPersonalGuessDay = require('../../models/HolodoriPersonalGuessDay');
+const GuessChallenge = require('../../models/GuessChallenge');
 const guessManager = require('../../jobs/guessManager');
 const { pickHolodoriCombineReward, buildHolodoriImageUrl } = require('../../utils/holodoriLoginReward');
 const { chooseThreeStars, buildCombineQuery, buildCombinePipeline } = require('../../utils/holodoriCombine');
@@ -17,6 +18,9 @@ const { installLocalImageTransport } = require('../../utils/localizeInteractionE
 
 const IMAGE_BASE = process.env.IMAGE_BASE || 'http://152.69.195.48/images';
 const MENU_LIFETIME_MS = 10 * 60_000;
+// Match the ordinary daily summon and shared reward limits in guessManager.
+const DAILY_SUMMON_LIMIT = 2;
+const DAILY_REWARD_LIMIT = 2;
 
 function jstDayKey(now = new Date()) {
   return new Date(now.getTime() + 9 * 60 * 60_000).toISOString().slice(0, 10);
@@ -56,10 +60,13 @@ async function getHubStats(userId) {
   // Server-side summation avoids a multi-thousand-card response merely to
   // show the number of 3★ cards available for combining.
   const unlimited = guessManager.hasUnlimitedPersonalGuesses(String(userId));
-  const [docs, usage] = await Promise.all([
+  const dayJST = jstDayKey();
+  const start = new Date(dayJST + 'T00:00:00+09:00');
+  const end = new Date(start.getTime() + 24 * 60 * 60_000);
+  const [docs, usage, rewards] = await Promise.all([
     User.aggregate([
       { $match: { id: String(userId) } },
-      { $project: { _id: 0, available: { $filter: {
+      { $project: { _id: 0, holodoriBonusGuesses: 1, available: { $filter: {
         input: { $ifNull: ['$cards', []] }, as: 'card', cond: { $and: [
           { $eq: ['$$card.rarity', '★★★'] },
           { $ne: ['$$card.locked', true] },
@@ -68,20 +75,42 @@ async function getHubStats(userId) {
         ] },
       } } } },
       { $project: {
+        holodoriBonusGuesses: { $ifNull: ['$holodoriBonusGuesses', 0] },
         availableAll: { $sum: { $map: { input: '$available', as: 'card', in: '$$card.count' } } },
         availableSpare: { $sum: { $map: { input: '$available', as: 'card', in:
           { $max: [0, { $subtract: ['$$card.count', 1] }] } } } },
       } },
     ]).exec(),
-    unlimited ? Promise.resolve(null) : HolodoriPersonalGuessDay.findOne({ userId: String(userId), dayJST: jstDayKey() })
+    unlimited ? Promise.resolve(null) : HolodoriPersonalGuessDay.findOne({ userId: String(userId), dayJST })
       .select('summons').lean().exec(),
+    unlimited ? Promise.resolve(0) : GuessChallenge.countDocuments({
+      winnerId: String(userId),
+      resolvedAt: { $gte: start, $lt: end },
+      'reward.name': { $exists: true, $ne: null },
+    }).exec(),
   ]);
   return {
     all: Number(docs[0]?.availableAll || 0),
     spare: Number(docs[0]?.availableSpare || 0),
     summons: Number(usage?.summons || 0),
+    bonus: Math.max(0, Number(docs[0]?.holodoriBonusGuesses || 0)),
+    rewards: Number(rewards || 0),
     unlimited,
   };
+}
+
+function ordinaryRemaining(stats) {
+  return stats.rewards >= DAILY_REWARD_LIMIT
+    ? 0
+    : Math.max(0, DAILY_SUMMON_LIMIT - stats.summons);
+}
+
+function guessSummonStatus(stats) {
+  const daily = stats.unlimited ? 'Unlimited' : `${ordinaryRemaining(stats)}/${DAILY_SUMMON_LIMIT}`;
+  return `Summons remaining today (JST): **${daily}**\nBonus summons available: **${stats.bonus}**` +
+    (!stats.unlimited && stats.rewards >= DAILY_REWARD_LIMIT
+      ? '\nDaily Guess reward cap reached; bonus summons can still be used.'
+      : '');
 }
 
 function hubPayload(session, userId, stats) {
@@ -91,7 +120,7 @@ function hubPayload(session, userId, stats) {
       .setDescription('Choose a feature below. You can also skip this hub with `/holodori combine` or `/holodori guess`.')
       .addFields(
         { name: 'Combine Cards', value: `Spend **${COMBINE.cost} × 3★** for a 4★/5★ roll.\nUsable spare copies: **${stats.spare}** (${stats.all} if last copies are allowed).`, inline: false },
-        { name: 'Personal Guess', value: `Summons remaining today (JST): **${stats.unlimited ? 'Unlimited' : `${Math.max(0, 2 - stats.summons)}/2`}**.\n60 seconds, three wrong guesses, only you can answer.`, inline: false },
+        { name: 'Personal Guess', value: `${guessSummonStatus(stats)}\n60 seconds, unlimited guesses, only you can answer.`, inline: false },
         { name: 'Memories (MEM)', value: '**Release date: TBD** — recipe preview only.', inline: false },
       )],
     components: [row(
@@ -121,13 +150,13 @@ function guessModeMultiplierLabel(mode) {
   return `${Number(multiplier).toFixed(2)}×`;
 }
 function guessMenuPayload(session, userId, stats) {
-  const out = !stats.unlimited && stats.summons >= 2;
+  const out = !stats.unlimited && ordinaryRemaining(stats) === 0 && stats.bonus <= 0;
   return {
     content: null,
     embeds: [new EmbedBuilder().setTitle('Holodori — Personal Guess').setColor(0x5ab3f4)
-      .setDescription(`Summons remaining today (JST): **${stats.unlimited ? 'Unlimited' : `${Math.max(0, 2 - stats.summons)}/2`}**\n\n` +
-        '**Rules:** 60 seconds, three wrong guesses, summoner-only answers. A summon counts even if you fail.\n' +
-        (stats.unlimited ? '' : 'Winning also counts toward the existing two rewarded Guess wins per day.\n\n') +
+      .setDescription(`${guessSummonStatus(stats)}\n\n` +
+        '**Rules:** 60 seconds, unlimited guesses, summoner-only answers. A summon counts even if you fail. Wrong guesses reduce the maximum reward.\n' +
+        (stats.unlimited ? '' : 'Ordinary summons share the two-reward daily limit with wild Guess. Bonus summons can be used after that limit or after your daily summons run out. Unused bonus summons carry over.\n\n') +
         `**Reward multipliers (4★/5★):**\n` +
         `Random: ${guessModeMultiplierLabel('random')}\n` +
         `Jacket: ${guessModeMultiplierLabel('jacket')}\n` +

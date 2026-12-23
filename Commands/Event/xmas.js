@@ -11,6 +11,8 @@ const Xmas = require('../../utils/xmas2Exchange');
 const SHOP_ITEMS = require('../../config/shop-items');
 const Advent = require('../../utils/xmas2Advent');
 const AdventConfig = require('../../config/xmas2Advent');
+const SpecialPulls = require('../../utils/xmas2SpecialPulls');
+const PullDisplay = require('../../utils/xmas2PullDisplay');
 let xmasSettings = {};
 try { xmasSettings = require('../../config.json'); } catch { /* optional local config */ }
 const { installLocalImageTransport } = require('../../utils/localizeInteractionEmbeds');
@@ -46,13 +48,21 @@ const row = (...components) => new ActionRowBuilder().addComponents(...component
 const embed = (title, description) => new EmbedBuilder().setTitle(title).setColor(COLOR).setDescription(description);
 const screen = (e, components) => ({ content: null, embeds: [e], components });
 const back = s => [row(btn(s, 'home', 'Back to Christmas Hub'))];
-const homeButtons = (s, userId) => [
+const homeButtons = (s, userId, data, now = new Date()) => [
   row(btn(s, 'collection:0', 'My Padorus', ButtonStyle.Primary),
     btn(s, 'rewards', 'Exchange Rewards', ButtonStyle.Success), btn(s, 'redeem', 'Redeem')),
   row(btn(s, 'odds', 'Padoru Rates'), btn(s, 'mission', 'XMAS X Mission'), btn(s, 'home', 'Refresh')),
   row(btn(s, 'advent', 'Christmas Gift Calendar', ButtonStyle.Primary)),
+  ...specialPullButtons(s, data, now),
   ...(isAdventDebugUser(userId) ? [row(btn(s, 'adventdebug', 'Test Advent (Preview)', ButtonStyle.Secondary))] : []),
 ];
+
+function specialPullButtons(s, data, now) {
+  const buttons = Object.entries(SpecialPulls.PULLS)
+    .filter(([kind]) => SpecialPulls.available(kind, data.adventClaims, data.specialPulls, now, xmasSettings))
+    .map(([kind]) => btn(s, `specialpeek:${kind}`, kind === 'eve' ? 'Christmas Eve — One More Present' : 'Christmas Day — One More Present', ButtonStyle.Success));
+  return buttons.length ? [row(...buttons)] : [];
+}
 
 // Keep this collection count compatible with earlier /xmas preview versions.
 function inventorySnapshot(doc) {
@@ -87,7 +97,7 @@ async function getSnapshot(userId) {
   // Resume interrupted Event Pull credits idempotently when /xmas is opened.
   try { await Advent.ensureCredits(userId, adventClaims); }
   catch (error) { console.error('[xmas] Advent pull credit reconciliation:', error); }
-  return { ...inventorySnapshot(doc), claims: doc?.xmas2?.claims || {}, tickets: Xmas.ticketsFor(doc), adventClaims };
+  return { ...inventorySnapshot(doc), claims: doc?.xmas2?.claims || {}, tickets: Xmas.ticketsFor(doc), adventClaims, specialPulls: doc?.xmas2?.specialPulls || [] };
 }
 const redeemed = t => Boolean(t.redeemedAt);
 const unredeemed = data => data.tickets.filter(t => !redeemed(t));
@@ -106,7 +116,7 @@ function homeView(s, data, userId) {
           ? '\n⭐ **You still have an Advent gift to open!**' +
             (Advent.availableDays(data.adventClaims).some(day => day < Advent.calendarDay())
               ? ' Missed presents can be opened as catch-up gifts.' : '') : ''), inline: false }
-    ), homeButtons(s, userId));
+    ), homeButtons(s, userId, data));
 }
 function collectionView(s, data, page) {
   const p = page === 1 ? 1 : 0;
@@ -335,25 +345,33 @@ function adventCalendarView(s, data, now = new Date()) {
       '✅ Opened · 🎁 Today · 📦 Catch-up available · 🔒 Upcoming') + '\n\n' +
     'Open **all previously unlocked gifts** whenever you like. Missed gifts stay available until December 31. ' +
     'Future presents cannot be opened early.'),
-    [...buttons, ...back(s)]);
+    [...buttons, row(btn(s, 'home', 'Back to Christmas Hub'),
+      ...Object.keys(SpecialPulls.PULLS).flatMap(kind => {
+        const prior = SpecialPulls.receiptFor(data.specialPulls, kind);
+        if (prior) return [btn(s, `specialreview:${kind}`, kind === 'eve' ? 'Review Christmas Pull' : 'Review Holodori 10-Pull')];
+        if (SpecialPulls.available(kind, data.adventClaims, data.specialPulls, now, xmasSettings)) {
+          return [btn(s, `specialpeek:${kind}`, kind === 'eve' ? 'Eve — One More Present' : 'Christmas — One More Present', ButtonStyle.Success)];
+        }
+        return [];
+      }))]);
 }
 function adventChooseView(s, targetDay = 14) {
   const options = NUMBERED_PADORUS.filter(card => card.number >= 11 && card.number <= 17);
-  return screen(embed('Christmas Day — Your Choice',
-    'Merry Christmas! Your special present contains **25 Event Pulls** and **one numbered Padoru of your choice**.\n\n' +
-    'Choose **exactly one Padoru from #11 through #17**. The selection immediately opens this gift. ' +
-    'You can only claim this day once.'), [
+  return screen(embed('Christmas Day — Pick Your Padoru!',
+    "*Onee-Chan lines up seven Padorus on the table. 'Merry Christmas! You can keep ONE. I tried to sneak you two, but they started singing.'*\n\n" +
+    '🎁 **25 Event Pulls**\n' +
+    '🎄 **One Padoru of your choice (#11–#17)**\n\n' +
+    "*'Choose carefully! Once you pick, the present opens right away and there are no take-backs. The other six will be watching.'*"), [
     row(new StringSelectMenuBuilder().setCustomId(`xmas:${s}:adventchoose:${targetDay}`)
-      .setPlaceholder('Choose your Christmas Padoru')
+      .setPlaceholder('Pick one. Avoid eye contact with the others.')
       .addOptions(options.map(c => ({ label: `Padoru ${c.number} — ${c.member}`, value: String(c.number) })))),
     row(btn(s, 'advent', 'Back to Calendar')),
   ]);
 }
 function adventMessage(receipt) {
-  if (['common', 'uncommon', 'lucky'].includes(receipt.tier)) return [
-    AdventConfig.OPENERS[receipt.openerIndex % AdventConfig.OPENERS.length],
-    AdventConfig.FLAVORS[receipt.flavorIndex % AdventConfig.FLAVORS.length],
-  ].map(line => `*${line}*`).join('\n\n');
+  if (['common', 'uncommon', 'lucky'].includes(receipt.tier)) {
+    return AdventConfig.pairFor(receipt.day, receipt.flavorIndex).map(line => `*${line}*`).join('\n\n');
+  }
   const pool = AdventConfig.SPECIAL_LINES[receipt.tier] || AdventConfig.SPECIAL_LINES.eve;
   return `*${pool[receipt.openerIndex % pool.length]}*`;
 }
@@ -366,30 +384,79 @@ function adventRewardList(receipt, secret = false) {
   for (const card of cards) lines.push(`**[${card.rarity}] ${card.name}** ×${card.count}`);
   return lines.join('\n') || 'Your wrapped present is ready.';
 }
-function adventRewardView(s, receipt) {
+function specialKindForDay(day) {
+  return day === 13 ? 'eve' : day === 14 ? 'christmas' : null;
+}
+function specialPullAdventMessage(receipt, records, now) {
+  const kind = specialKindForDay(receipt.day);
+  if (!kind) return '';
+  if (SpecialPulls.receiptFor(records, kind)) return "\n\n*Onee-Chan peers into the empty box. 'Still empty. I checked twice.'*\nYou can look at your extra present again whenever you like.";
+  if (!SpecialPulls.available(kind, [receipt], records, now, xmasSettings)) return '';
+  const hints = AdventConfig.EXTRA_HINTS[kind];
+  return `\n\n*${hints[receipt.openerIndex % hints.length]}*`;
+}
+function adventRewardView(s, receipt, records = [], now = new Date()) {
   const title = receipt.day === 13 ? 'Christmas Eve Special' :
     receipt.day === 14 ? 'Christmas Day Special' : receipt.day === 20 ? 'Final Gift of the Year' :
     `Christmas Gift ${receipt.day}/20 — ${receipt.tier[0].toUpperCase()}${receipt.tier.slice(1)}`;
-  const e = embed(title, `${adventMessage(receipt)}\n\n**Your present contained:**\n${adventRewardList(receipt)}${receipt.day === 20 ? '\n\nThe party is over, but something catches your eye beneath the Christmas tree…' : ''}`)
+  const e = embed(title, `${adventMessage(receipt)}\n\n**Your present contained:**\n${adventRewardList(receipt)}${specialPullAdventMessage(receipt, records, now)}${receipt.day === 20 ? '\n\nThe party is over, but something catches your eye beneath the Christmas tree…' : ''}`)
     .setFooter({ text: `Christmas Gift ${receipt.day}/20 · December ${receipt.day + 11}` });
   const gif = Advent.gifUrl(receipt.tier);
   if (gif) e.setImage(gif);
   const cards = receipt.day === 20 ? [] : receipt.cards;
   const cardEmbeds = cards.map(card => embed(`[${card.rarity}] ${card.name}`, card.count > 1 ? `Received ×${card.count}` : 'Your present card.')
     .setImage(Advent.cardImageUrl(card)));
+  const kind = specialKindForDay(receipt.day);
+  const previous = kind && SpecialPulls.receiptFor(records, kind);
+  const extra = kind && (previous || SpecialPulls.available(kind, [receipt], records, now, xmasSettings));
   const buttons = receipt.day === 20 ?
     [row(btn(s, 'adventsecret', receipt.secretRevealedAt ? 'View the Hidden Card Again' : 'Take a closer look', ButtonStyle.Success),
       btn(s, 'advent', 'Calendar'))] :
-    [row(btn(s, 'advent', 'Back to Calendar'), btn(s, 'home', 'Hub'))];
+    [row(...(extra ? [btn(s, previous ? `specialreview:${kind}` : `specialpeek:${kind}`, previous ? 'View the Extra Present Again' : 'Poke the suspicious box', ButtonStyle.Success)] : []),
+      btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub'))];
   return { content: null, embeds: [e, ...cardEmbeds], components: buttons };
+}
+function specialPreludeView(s, kind) {
+  const lines = AdventConfig.EXTRA_PRELUDES[kind];
+  const message = lines[Math.floor(Math.random() * lines.length)];
+  const e = embed('Something Beneath the Tree…', `*${message}*`);
+  const gif = Advent.gifUrl('secret');
+  if (gif) e.setImage(gif);
+  return screen(e, [row(btn(s, `specialclaim:${kind}`, 'Attack the wrapping paper', ButtonStyle.Success),
+    btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub'))]);
+}
+function specialPullView(s, receipt, page = 0, username = 'Player') {
+  const cards = receipt.cards || [];
+  if (!cards.length) return errorView(s, 'The extra present could not be found.', 'advent');
+  const index = PullDisplay.wrapPage(page, cards.length);
+  return { content: null, embeds: [PullDisplay.pageEmbed(receipt, index, username)], components: [
+    row(btn(s, `specialpage:${receipt.kind}:${index - 1}:prev`, '◀ Prev', ButtonStyle.Primary),
+      btn(s, `specialpage:${receipt.kind}:${index + 1}:next`, 'Next ▶', ButtonStyle.Primary)),
+    row(btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub')),
+  ] };
 }
 function adventSecretPreludeView(s, receipt) {
   const message = AdventConfig.SECRET_LINES[receipt.secretLineIndex % AdventConfig.SECRET_LINES.length];
   const e = embed('Something Beneath the Tree…',
     `*${message}*\n\nThe room has gone quiet, and only the Christmas tree lights remain. ` +
     'There seems to be one last card waiting in the shadows.');
-  const gif = Advent.gifUrl('secret');
+  const gif = Advent.gifUrl('secretNight');
   if (gif) e.setImage(gif);
+  return screen(e, [row(btn(s, 'adventsecretnote', 'Pick up the card', ButtonStyle.Success),
+    btn(s, 'advent', 'Calendar'))]);
+}
+// The back of the card: Onee-Chan's handwritten note, shown before the card itself.
+// Set xmas2GifCardBack in config.json to use an image; otherwise the note is shown as text.
+function adventSecretNoteView(s) {
+  const e = embed('A Note from Onee-Chan',
+    "*You pick up the card. There's a message on the back, in familiar messy handwriting:*\n\n" +
+    '> Thank you for opening presents with me this year too!\n' +
+    '> The one who had the most fun was ~~Santa~~ maybe me!\n' +
+    "> (Don't tell Santa!)\n" +
+    '> Let\'s play again next year!\n' +
+    '> — Onee-Chan ♡\n' +
+    '> P.S. I found the scissors');
+  if (xmasSettings.xmas2GifCardBack) e.setImage(xmasSettings.xmas2GifCardBack);
   return screen(e, [row(btn(s, 'adventsecretreveal', 'Turn over the card', ButtonStyle.Success),
     btn(s, 'advent', 'Calendar'))]);
 }
@@ -397,10 +464,10 @@ function adventSecretView(s, receipt) {
   const secret = receipt.cards.find(c => c.name === AdventConfig.SECRET_CARD_NAME);
   if (!secret) return screen(embed('Christmas', 'The secret present could not be found.'), back(s));
   return screen(embed('One Last Surprise — Happy New Year!',
-    `A forgotten card was waiting beneath the Christmas tree…\n\n` +
+    "*You turn the card over. Somewhere behind you, a very sleepy voice mumbles: 'Happy New Year...'*\n\n" +
     `**[${secret.rarity}] ${secret.name}** ×${secret.count}`)
       .setImage(Advent.cardImageUrl(secret)),
-    [row(btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub'))]);
+    [row(btn(s, 'adventsecretnote', 'Read the Note Again'), btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub'))]);
 }
 
 
@@ -412,7 +479,7 @@ function adventDebugFrame(view) {
   };
 }
 function adventDebugCalendar(s, state) {
-  const view = adventCalendarView(s, { adventClaims: state.claims }, state.now);
+  const view = adventCalendarView(s, { adventClaims: state.claims, specialPulls: state.specialPulls }, state.now);
   view.embeds[0].setTitle('Advent Calendar — Debug Preview');
   view.components.push(row(new StringSelectMenuBuilder()
     .setCustomId(`xmas:${s}:debugdate`)
@@ -434,6 +501,9 @@ function adventDebugCalendar(s, state) {
   if (backRow && backRow.components.length < 5) backRow.addComponents(btn(s, 'debugreset', 'Reset Preview'));
   return adventDebugFrame(view);
 }
+function adventDebugReward(s, receipt, state) {
+  return adventDebugFrame(adventRewardView(s, receipt, state.specialPulls, state.now));
+}
 function adventDebugRandom(tier) {
   if (tier === 'random') return Math.random;
   let first = true;
@@ -450,17 +520,26 @@ async function startAdventDebugPreview(interaction, userId) {
   }
   const session = crypto.randomBytes(6).toString('hex');
   const prefix = `xmas:${session}:`;
-  const state = { now: new Date('2026-12-12T12:00:00+09:00'), claims: [], tier: 'random' };
+  const state = { now: new Date('2026-12-12T12:00:00+09:00'), claims: [], specialPulls: [], tier: 'random' };
+  const username = interaction.user.username || userId;
+  installLocalImageTransport(interaction);
   await interaction.reply({ ...adventDebugCalendar(session, state), ephemeral: true });
   const reply = await interaction.fetchReply();
   const collector = reply.createMessageComponentCollector({
     time: 10 * 60 * 1000, filter: c => String(c.customId || '').startsWith(prefix),
   });
+  let previewBusy = false;
   collector.on('collect', async c => {
     if (String(c.user.id) !== userId) {
       await c.reply({ content: 'This preview belongs to another user.', ephemeral: true }).catch(() => {});
       return;
     }
+    if (previewBusy) {
+      await c.reply({ content: 'An action is already processing.', ephemeral: true }).catch(() => {});
+      return;
+    }
+    previewBusy = true;
+    installLocalImageTransport(c);
     const action = c.customId.slice(prefix.length);
     const choice = c.componentType === ComponentType.StringSelect ? String(c.values?.[0] || '') : null;
     try {
@@ -479,6 +558,7 @@ async function startAdventDebugPreview(interaction, userId) {
       }
       if (action === 'debugreset') {
         state.claims = [];
+        state.specialPulls = [];
         state.now = new Date('2026-12-12T12:00:00+09:00');
         state.tier = 'random';
         await c.update(adventDebugCalendar(session, state));
@@ -490,7 +570,7 @@ async function startAdventDebugPreview(interaction, userId) {
         const available = Advent.availableDays(state.claims, state.now);
         const existing = state.claims.find(r => r.day === target);
         if (existing) {
-          await c.update(adventDebugFrame(adventRewardView(session, existing)));
+          await c.update(adventDebugReward(session, existing, state));
           return;
         }
         if (!available.includes(target)) {
@@ -505,19 +585,43 @@ async function startAdventDebugPreview(interaction, userId) {
         const receipt = Advent.giftFor(target, cardChoice, adventDebugRandom(state.tier));
         receipt.claimedAt = new Date(state.now);
         state.claims.push(receipt);
-        await c.update(adventDebugFrame(adventRewardView(session, receipt)));
+        await c.update(adventDebugReward(session, receipt, state));
         return;
       }
       if (action.startsWith('adventreview:')) {
         const day = Number(action.slice('adventreview:'.length));
         const receipt = state.claims.find(r => r.day === day);
-        await c.update(receipt ? adventDebugFrame(adventRewardView(session, receipt)) : adventDebugCalendar(session, state));
+        await c.update(receipt ? adventDebugReward(session, receipt, state) : adventDebugCalendar(session, state));
         return;
       }
-      if (action === 'adventsecret' || action === 'adventsecretreveal') {
+      if (/^special(?:peek|claim|review|page):/.test(action)) {
+        const [operation, kind, requestedPage] = action.split(':');
+        let receipt = SpecialPulls.receiptFor(state.specialPulls, kind);
+        const available = SpecialPulls.available(kind, state.claims, state.specialPulls, state.now, xmasSettings);
+        if (!receipt && available && operation === 'specialpeek') {
+          await c.update(adventDebugFrame(specialPreludeView(session, kind)));
+          return;
+        }
+        if (!receipt && available && operation === 'specialclaim') {
+          receipt = { kind, claimedAt: state.now, cards: PullDisplay.previewCards(SpecialPulls.buildCards(kind, userId)) };
+          state.specialPulls.push(receipt);
+          await c.update(adventDebugFrame(PullDisplay.loadingView(xmasSettings)));
+          await PullDisplay.finishAnimation(Date.now());
+          await c.editReply(adventDebugFrame(specialPullView(session, receipt, 0, username)));
+          return;
+        }
+        await c.update(receipt ? adventDebugFrame(specialPullView(session, receipt, Number(requestedPage || 0), username))
+          : adventDebugCalendar(session, state));
+        return;
+      }
+      if (['adventsecret', 'adventsecretnote', 'adventsecretreveal'].includes(action)) {
         const receipt = state.claims.find(r => r.day === 20);
         if (!receipt) {
           await c.update(adventDebugFrame(errorView(session, 'Open the final simulated gift first.', 'advent')));
+          return;
+        }
+        if (action === 'adventsecretnote') {
+          await c.update(adventDebugFrame(adventSecretNoteView(session)));
           return;
         }
         if (action === 'adventsecret' && !receipt.secretRevealedAt) {
@@ -534,7 +638,7 @@ async function startAdventDebugPreview(interaction, userId) {
       if (!c.deferred && !c.replied) {
         await c.reply({ content: 'Debug preview encountered an error; the real calendar was not modified.', ephemeral: true }).catch(() => {});
       }
-    }
+    } finally { previewBusy = false; }
   });
   collector.on('end', () => interaction.editReply({ components: [] }).catch(() => {}));
 }
@@ -549,11 +653,21 @@ function errorView(s, message, action = 'rewards') {
 }
 
 async function display(s, userId, action, selection, state) {
+  if (/^special(?:peek|review|page):/.test(action)) {
+    const [, kind, requestedPage] = action.split(':');
+    const current = await SpecialPulls.read(userId);
+    const receipt = SpecialPulls.receiptFor(current?.specialPulls, kind);
+    if (receipt) return specialPullView(s, receipt, Number(requestedPage || 0), state.username);
+    if (action.startsWith('specialpeek:') && SpecialPulls.available(kind, current?.adventClaims, current?.specialPulls, new Date(), xmasSettings)) {
+      return specialPreludeView(s, kind);
+    }
+    return errorView(s, 'This extra present is not available.', 'advent');
+  }
   const data = await getSnapshot(userId);
   if (action === 'advent') return adventCalendarView(s, data);
   if (action.startsWith('adventreview:')) {
     const receipt = data.adventClaims.find(r => r.day === Number(action.slice('adventreview:'.length)));
-    return receipt ? adventRewardView(s, receipt) : adventCalendarView(s, data);
+    return receipt ? adventRewardView(s, receipt, data.specialPulls) : adventCalendarView(s, data);
   }
   if (action === 'rewards') return rewardsView(s, data);
   if (action === 'odds') return oddsView(s);
@@ -615,7 +729,7 @@ module.exports = {
     const userId = String(interaction.user.id);
     const session = crypto.randomBytes(6).toString('hex');
     const prefix = `xmas:${session}:`;
-    const state = { exchange: null, ticketId: null, search: null, redemption: null };
+    const state = { exchange: null, ticketId: null, search: null, redemption: null, username: interaction.user.username || userId };
     try { await interaction.editReply(await display(session, userId, 'home', null, state)); }
     catch (error) {
       console.error('[xmas] hub error', error);
@@ -675,13 +789,36 @@ module.exports = {
           return;
         }
         await c.deferUpdate();
+        if (action.startsWith('specialclaim:')) {
+          const kind = action.slice('specialclaim:'.length);
+          const current = await SpecialPulls.read(userId);
+          const previous = SpecialPulls.receiptFor(current?.specialPulls, kind);
+          if (previous) {
+            await interaction.editReply(specialPullView(session, previous, 0, state.username));
+            return;
+          }
+          if (!SpecialPulls.available(kind, current?.adventClaims, current?.specialPulls, new Date(), xmasSettings)) {
+            await interaction.editReply(errorView(session, 'This extra present is not available.', 'advent'));
+            return;
+          }
+          await interaction.editReply(PullDisplay.loadingView(xmasSettings));
+          const shownAt = Date.now();
+          const result = await SpecialPulls.claim(userId, kind);
+          if (result.ok) {
+            mutationCompleted = true;
+            await PullDisplay.finishAnimation(shownAt);
+            await interaction.editReply(specialPullView(session, result.receipt, 0, state.username));
+          } else await interaction.editReply(errorView(session, result.message, 'home'));
+          return;
+        }
         if (action.startsWith('adventopen:') || action.startsWith('adventchoose:') || action === 'adventcatchup') {
           const targetDay = action === 'adventcatchup' ? Number(selection) : Number(action.split(':')[1]);
           const choice = action.startsWith('adventchoose:') ? Number(selection) : null;
           const result = await Advent.claim(userId, choice, { targetDay });
           if (result.ok) {
             mutationCompleted = true;
-            await interaction.editReply(adventRewardView(session, result.receipt));
+            const current = [13, 14].includes(result.receipt.day) ? await SpecialPulls.read(userId) : null;
+            await interaction.editReply(adventRewardView(session, result.receipt, current?.specialPulls));
           } else if (result.choiceRequired) {
             await interaction.editReply(adventChooseView(session, result.day));
           } else {
@@ -689,11 +826,13 @@ module.exports = {
           }
           return;
         }
-        if (action === 'adventsecret' || action === 'adventsecretreveal') {
+        if (['adventsecret', 'adventsecretnote', 'adventsecretreveal'].includes(action)) {
           const receipts = await Advent.read(userId);
           const receipt = receipts.find(r => r.day === 20);
           if (!receipt) {
             await interaction.editReply(errorView(session, 'The final gift was not claimed.', 'advent'));
+          } else if (action === 'adventsecretnote') {
+            await interaction.editReply(adventSecretNoteView(session));
           } else if (action === 'adventsecret' && !receipt.secretRevealedAt) {
             await interaction.editReply(adventSecretPreludeView(session, receipt));
           } else {
