@@ -18,6 +18,7 @@ try { xmasSettings = require('../../config.json'); } catch { /* optional local c
 const { installLocalImageTransport } = require('../../utils/localizeInteractionEmbeds');
 
 const COLOR = 0x176b45;
+const PRESENT_COLORS = { blue: 0x4da6ff, pink: 0xff69b4 }; // Christmas Day present boxes
 // Optional, explicitly allowlisted owner testing. No debug controls appear to regular users.
 function isAdventDebugUser(userId) {
   const ids = xmasSettings.xmas2AdventDebugUserIds || [];
@@ -390,7 +391,12 @@ function specialKindForDay(day) {
 function specialPullAdventMessage(receipt, records, now) {
   const kind = specialKindForDay(receipt.day);
   if (!kind) return '';
-  if (SpecialPulls.receiptFor(records, kind)) return "\n\n*Onee-Chan peers into the empty box. 'Still empty. I checked twice.'*\nYou can look at your extra present again whenever you like.";
+  if (SpecialPulls.receiptFor(records, kind)) {
+    const line = kind === 'christmas'
+      ? "Onee-Chan is sitting on the present you didn't pick. 'I asked if you could have both. I said no.'"
+      : "Onee-Chan peers into the empty box. 'Still empty. I checked twice.'";
+    return `\n\n*${line}*\nYou can look at your extra present again whenever you like.`;
+  }
   if (!SpecialPulls.available(kind, [receipt], records, now, xmasSettings)) return '';
   const hints = AdventConfig.EXTRA_HINTS[kind];
   return `\n\n*${hints[receipt.openerIndex % hints.length]}*`;
@@ -412,7 +418,7 @@ function adventRewardView(s, receipt, records = [], now = new Date()) {
   const buttons = receipt.day === 20 ?
     [row(btn(s, 'adventsecret', receipt.secretRevealedAt ? 'View the Hidden Card Again' : 'Take a closer look', ButtonStyle.Success),
       btn(s, 'advent', 'Calendar'))] :
-    [row(...(extra ? [btn(s, previous ? `specialreview:${kind}` : `specialpeek:${kind}`, previous ? 'View the Extra Present Again' : 'Poke the suspicious box', ButtonStyle.Success)] : []),
+    [row(...(extra ? [btn(s, previous ? `specialreview:${kind}` : `specialpeek:${kind}`, previous ? 'View the Extra Present Again' : kind === 'christmas' ? 'Poke both presents' : 'Poke the suspicious box', ButtonStyle.Success)] : []),
       btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub'))];
   return { content: null, embeds: [e, ...cardEmbeds], components: buttons };
 }
@@ -422,6 +428,21 @@ function specialPreludeView(s, kind) {
   const e = embed('Something Beneath the Tree…', `*${message}*`);
   const gif = Advent.gifUrl('secret');
   if (gif) e.setImage(gif);
+  if (kind === 'christmas') {
+    e.setDescription(`*${message}*\n\n*${AdventConfig.CHRISTMAS_PRESENT_CHOICE}*\n\n**You can only open one present.** All 10 cards will come from the members in its box.`);
+    const { blue, pink } = AdventConfig.CHRISTMAS_PRESENTS;
+    const view = screen(e, [
+      row(btn(s, 'specialclaim:christmas:blue', '🔵 Blue Present', ButtonStyle.Primary),
+        btn(s, 'specialclaim:christmas:pink', '🩷 Pink Present', ButtonStyle.Secondary)),
+      row(btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub')),
+    ]);
+    // Discord buttons cannot be pink, so each member pool gets its own coloured box.
+    view.embeds.push(
+      embed('🔵 ' + blue.label, blue.members.join(', ')).setColor(PRESENT_COLORS.blue),
+      embed('🩷 ' + pink.label, pink.members.join(', ')).setColor(PRESENT_COLORS.pink),
+    );
+    return view;
+  }
   return screen(e, [row(btn(s, `specialclaim:${kind}`, 'Attack the wrapping paper', ButtonStyle.Success),
     btn(s, 'advent', 'Calendar'), btn(s, 'home', 'Hub'))]);
 }
@@ -607,14 +628,19 @@ async function startAdventDebugPreview(interaction, userId) {
           return;
         }
         if (!receipt && available && operation === 'specialclaim') {
-          receipt = { kind, claimedAt: state.now, cards: PullDisplay.previewCards(SpecialPulls.buildCards(kind, userId)) };
+          const colour = requestedPage;
+          if (kind === 'christmas' && !SpecialPulls.presentFor(colour)) {
+            await c.update(adventDebugFrame(specialPreludeView(session, kind)));
+            return;
+          }
+          receipt = { kind, claimedAt: state.now, cards: PullDisplay.previewCards(SpecialPulls.buildCards(kind, userId, Math.random, { colour })) };
           state.specialPulls.push(receipt);
           await c.update(adventDebugFrame(PullDisplay.loadingView(xmasSettings)));
           await PullDisplay.finishAnimation(Date.now());
           await c.editReply(adventDebugFrame(specialPullView(session, receipt, 0, username)));
           return;
         }
-        await c.update(receipt ? adventDebugFrame(specialPullView(session, receipt, Number(requestedPage || 0), username))
+        await c.update(receipt ? adventDebugFrame(specialPullView(session, receipt, operation === 'specialpage' ? Number(requestedPage || 0) : 0, username))
           : adventDebugCalendar(session, state));
         return;
       }
@@ -798,7 +824,7 @@ module.exports = {
         }
         await c.deferUpdate();
         if (action.startsWith('specialclaim:')) {
-          const kind = action.slice('specialclaim:'.length);
+          const [, kind, colour] = action.split(':');
           const current = await SpecialPulls.read(userId);
           const previous = SpecialPulls.receiptFor(current?.specialPulls, kind);
           if (previous) {
@@ -809,9 +835,13 @@ module.exports = {
             await interaction.editReply(errorView(session, 'This extra present is not available.', 'advent'));
             return;
           }
+          if (kind === 'christmas' && !SpecialPulls.presentFor(colour)) {
+            await interaction.editReply(specialPreludeView(session, kind));
+            return;
+          }
           await interaction.editReply(PullDisplay.loadingView(xmasSettings));
           const shownAt = Date.now();
-          const result = await SpecialPulls.claim(userId, kind);
+          const result = await SpecialPulls.claim(userId, kind, { colour });
           if (result.ok) {
             mutationCompleted = true;
             await PullDisplay.finishAnimation(shownAt);

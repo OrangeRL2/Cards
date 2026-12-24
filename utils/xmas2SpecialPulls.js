@@ -5,7 +5,8 @@
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const Advent = require('./xmas2Advent');
-const { pickHolodoriLoginReward } = require('./holodoriLoginReward');
+const { CHRISTMAS_PRESENTS } = require('../config/xmas2Advent');
+const { pickHolodoriLoginReward, pickExactHolodoriFiveStar } = require('./holodoriLoginReward');
 let settings = {};
 try { settings = require('../config.json'); } catch { /* optional local config */ }
 
@@ -30,15 +31,22 @@ function available(kind, adventClaims, records, now = new Date(), options = sett
     (adventClaims || []).some(r => Number(r.day) === def.day) && !receiptFor(records, kind));
 }
 
-function buildCards(kind, userId, rng = Math.random) {
+function presentFor(colour) {
+  return Object.prototype.hasOwnProperty.call(CHRISTMAS_PRESENTS, colour)
+    ? CHRISTMAS_PRESENTS[colour] : null;
+}
+function buildCards(kind, userId, rng = Math.random, { colour } = {}) {
   if (kind === 'eve') return EVE_CARDS.map(name => ({ name, rarity: 'SR', count: 1 }));
   if (kind !== 'christmas') throw new Error('Invalid Christmas pull.');
   // One explicit, event-only 5-star gift for every recipient. The other nine
   // use the existing account-specific daily rates; no ordinary rates change.
-  const guaranteed = pickHolodoriLoginReward(null, rng, { forceFiveStar: true });
-  if (guaranteed.rarity !== '★★★★★') throw new Error('Christmas 5-star guarantee unavailable.');
+  const present = presentFor(colour);
+  if (!present) throw new Error('Select Blue or Pink before opening the Christmas Day present.');
+  const guaranteed = pickExactHolodoriFiveStar(present.guaranteedCard);
+  // Iofifteen is commonly stored as Iofi in the existing artwork directory.
+  const allowedMembers = present.members.flatMap(member => member === 'Iofifteen' ? [member, 'Iofi'] : [member]);
   const cards = [guaranteed];
-  while (cards.length < 10) cards.push(pickHolodoriLoginReward(userId, rng));
+  while (cards.length < 10) cards.push(pickHolodoriLoginReward(userId, rng, { allowedMembers }));
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [cards[i], cards[j]] = [cards[j], cards[i]];
@@ -142,7 +150,7 @@ async function read(userId) {
   } : null;
 }
 
-async function claim(userId, kind, { now = new Date(), random = Math.random, options = settings } = {}) {
+async function claim(userId, kind, { now = new Date(), random = Math.random, options = settings, colour } = {}) {
   const def = definition(kind);
   if (!def) return { ok: false, message: 'That Christmas pull does not exist.' };
   const current = await read(userId);
@@ -152,9 +160,12 @@ async function claim(userId, kind, { now = new Date(), random = Math.random, opt
   if (!available(kind, current.adventClaims, current.specialPulls, now, options)) {
     return { ok: false, message: 'Open the corresponding Advent gift during the Christmas Gift Calendar first.' };
   }
+  if (kind === 'christmas' && !presentFor(colour)) {
+    return { ok: false, message: 'Select Blue or Pink before opening your Christmas Day present.' };
+  }
   // Build the entire pack before writing. Missing Holodori artwork cannot
   // consume the claim or partially award a pack.
-  const receipt = { kind, claimedAt: now, cards: buildCards(kind, String(userId), random) };
+  const receipt = { kind, claimedAt: now, cards: buildCards(kind, String(userId), random, { colour }) };
   const result = await User.collection.updateOne({
     id: String(userId),
     'xmas2.adventClaims.day': def.day,
@@ -175,4 +186,4 @@ async function claim(userId, kind, { now = new Date(), random = Math.random, opt
   return { ok: false, message: 'Your Christmas gift status changed. Refresh the hub and try again.' };
 }
 
-module.exports = { PULLS, EVE_CARDS, definition, receiptFor, available, buildCards, claimPipeline, read, claim };
+module.exports = { PULLS, EVE_CARDS, presentFor, definition, receiptFor, available, buildCards, claimPipeline, read, claim };

@@ -250,7 +250,17 @@ function pickHolodoriLoginReward(userIdOrRng = null, rng = Math.random, options 
     : options?.forceFiveStar && canBuff
       ? weightedTierPick(pickerRng, permittedFiveStarTiers)
       : weightedTierPick(pickerRng, userTiers);
-  const files = listTierFiles(tier);
+  let files = listTierFiles(tier);
+  // Opt-in only: filter artwork AFTER rolling rarity, so colour selection
+  // cannot redistribute weights or change the user's normal rate profile.
+  if (options?.allowedMembers !== undefined) {
+    if (!Array.isArray(options.allowedMembers) || !options.allowedMembers.length) {
+      throw new Error('allowedMembers must be a non-empty array.');
+    }
+    files = files.filter(file => options.allowedMembers.some(member =>
+      memberMatches(fileMemberName(file), member)
+    ));
+  }
 
   if (!files.length) {
     throw new Error(`No eligible HOLODORI cards found in ${tier.folder} for ${tier.key}.`);
@@ -258,6 +268,24 @@ function pickHolodoriLoginReward(userIdOrRng = null, rng = Math.random, options 
 
   const file = files[Math.floor(pickerRng() * files.length)];
   return cardFromFile(file, tier);
+}
+
+// Exact unsigned or signed five-star artwork; validates the file before award.
+function pickExactHolodoriFiveStar(cardName) {
+  if (typeof cardName !== 'string') throw new Error('Expected a Holodori card name.');
+  const name = cardName.trim();
+  // Avoid path traversal; card files are named "Member 001.png", etc.
+  const match = name.match(/^([^/\\\x00-\x1f]+) (\d{3})$/u);
+  if (!match || name.includes('..')) {
+    throw new Error(`Invalid Holodori five-star card: ${name}`);
+  }
+  const signed = Number(match[2]) % 2 === 0;
+  const tier = TIERS.find(item => item.key === (signed ? 'signed' : 'five_star'));
+  const filename = `${name}.png`;
+  if (!listTierFiles(tier).includes(filename)) {
+    throw new Error(`Holodori five-star card does not exist: ${filename}`);
+  }
+  return cardFromFile(filename, tier, { guaranteed: true });
 }
 
 /**
@@ -448,6 +476,7 @@ module.exports = {
   hasSignedFiveStarHolodoriArtwork,
   pickGuaranteedSignedFiveStarLoginReward,
   pickHalloweenFirstPurchaseFiveStar,
+  pickExactHolodoriFiveStar,
   pickIslandGuaranteedFiveStar,
   pickIslandGuaranteedSignedFiveStar,
   buildHolodoriTenPull,

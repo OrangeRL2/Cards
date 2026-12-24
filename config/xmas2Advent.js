@@ -154,9 +154,9 @@ const EXTRA_HINTS = Object.freeze({
     "Something rustles behind the tree. Onee-Chan crawls out with tinsel in her hair. 'Found it! I mean... oh wow, what's this? How mysterious!'",
   ]),
   christmas: Object.freeze([
-    "Onee-Chan squints at the tree. 'Wait. Did we miss one?' It is the biggest box in the room. She is leaning on it.",
-    "'That's everything!' says Onee-Chan, sitting on a suspiciously present-shaped chair. It has a ribbon. It has your name on it.",
-    "Onee-Chan checks Santa's list. 'It says here you get one more.' The list is in her handwriting. The ink is still wet.",
+    "Onee-Chan stands in front of the tree with her arms out. 'There is nothing behind me.' There is a blue present behind her. There is also a pink one.",
+    "'That's everything!' says Onee-Chan. She is sitting on a blue present. Her feet are up on a pink one.",
+    "Onee-Chan checks Santa's list. 'It says here you get one more.' She looks under the tree. There are two, one blue and one pink. She checks the list again, very slowly.",
   ]),
 });
 const EXTRA_PRELUDES = Object.freeze({
@@ -166,11 +166,33 @@ const EXTRA_PRELUDES = Object.freeze({
     "Onee-Chan holds the box to her ear and shakes it hard. Something rattles. '...It was like that when I got here. Quick, open it!'",
   ]),
   christmas: Object.freeze([
-    "Onee-Chan drags over a gigantic present, wheezing. 'Merry Christmas! Santa said... to lift... with your knees... I did not listen.'",
-    "'I've known what's in this for THREE WEEKS,' says Onee-Chan, vibrating. 'Do you know how hard that was?! Open it before I tell you!'",
-    "Onee-Chan starts a drumroll on the box, gets carried away, and dents it. 'That adds character. Merry Christmas! Open it!'",
+    "Onee-Chan drags over two presents at once, one blue and one pink, wheezing. 'Santa said... to make two trips... I did not listen.'",
+    "A blue present and a pink present sit side by side. 'I've known what's in BOTH of them for THREE WEEKS,' says Onee-Chan, vibrating. 'Do you know how hard that was?! Hurry up before I tell you!'",
+    "Onee-Chan does a drumroll on the blue present and dents it. The pink one looks left out, so she dents that one too. 'There. Now it's fair.'",
   ]),
 });
+// Christmas Day: both colour presents share one claim. Display names are
+// intentionally fixed, independent of future roster changes.
+const CHRISTMAS_PRESENTS = Object.freeze({
+  blue: Object.freeze({
+    label: 'Blue Present', guaranteedCard: 'Fuwawa 001',
+    members: Object.freeze([
+      'Aki', 'Anya', 'Ayame', 'AZKi', 'Baelz', 'Bijou', 'Botan', 'Calliope', 'Choco',
+      'Flare', 'Fubuki', 'Fuwawa', 'Haato', 'Hajime', "Ina'nis", 'Iofifteen', 'Iroha',
+      'IRyS', 'Kaela', 'Kanade', 'Kiara', 'Kobo', 'Korone', 'Koyori', 'Kronii', 'La+', 'Lamy',
+    ]),
+  }),
+  pink: Object.freeze({
+    label: 'Pink Present', guaranteedCard: 'Mococo 001',
+    members: Object.freeze([
+      'Lui', 'Luna', 'Marine', 'Matsuri', 'Miko', 'Mio', 'Mococo', 'Moona', 'Nene',
+      'Nerissa', 'Noel', 'Okayu', 'Ollie', 'Pekora', 'Polka', 'Raden', 'Reine', 'Ririka',
+      'Risu', 'Robocosan', 'Shiori', 'Sora', 'Subaru', 'Suisei', 'Towa', 'Watame', 'Zeta',
+    ]),
+  }),
+});
+const CHRISTMAS_PRESENT_CHOICE = "She puts a hand on each. 'Blue or pink? You only get to open ONE. And no shaking them. That's MY job.'";
+
 const SECRET_LINES = Object.freeze([
   "Onee-Chan is fast asleep under the tree, still holding the tape. There's a card tucked beneath her hand, with your name on it. Spelled correctly, this time.",
   "Onee-Chan has fallen asleep beside the empty box. There's a card stuck to the bottom of it with an unreasonable amount of tape. She really didn't want this one to get lost.",
@@ -180,4 +202,4 @@ const GIF_FILES = Object.freeze({
   eve: 'advent_eve.gif', christmas: 'advent_christmas.gif', newyear: 'advent_newyear.gif',
   secret: 'advent_secret.gif', exchange: 'exchange_ticket.gif', redeem: 'redeem_present.gif', secretNight: 'advent_secret_night.gif',
 });
-module.exports = { START_DAY, END_DAY, SECRET_CARD_NAME, NORMAL_WEIGHTS, NORMAL_REWARD_WEIGHTS, OSR_TO_UR_WEIGHTS, PAIRS, pairFor, OPENERS, FLAVORS, SPECIAL_LINES, EXTRA_HINTS, EXTRA_PRELUDES, SECRET_LINES, GIF_FILES };
+module.exports = { START_DAY, END_DAY, SECRET_CARD_NAME, NORMAL_WEIGHTS, NORMAL_REWARD_WEIGHTS, OSR_TO_UR_WEIGHTS, PAIRS, pairFor, OPENERS, FLAVORS, SPECIAL_LINES, EXTRA_HINTS, EXTRA_PRELUDES, CHRISTMAS_PRESENTS, CHRISTMAS_PRESENT_CHOICE, SECRET_LINES, GIF_FILES };
