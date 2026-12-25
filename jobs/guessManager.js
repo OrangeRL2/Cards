@@ -680,8 +680,15 @@ async function handlePersonalMessage(message, round, content) {
       : wrongs === 2
         ? 'All 5★ rewards are no longer possible.'
         : 'Only 3★ rewards remain.';
+    const label = hit && (round.mode === 'holomem'
+      ? hit.item.name || hit.item.shortName || hit.item.id
+      : hit.item.title || hit.item.id);
+    const escapedLabel = label ? String(label).replace(/([\\`*_~|])/g, '\\$1') : null;
+    const feedback = escapedLabel
+      ? `${round.mode === 'holomem' ? 'The holomem' : 'The song'} was not **${escapedLabel}**.`
+      : `Couldn't find a ${round.mode === 'holomem' ? 'holomem' : 'song'} matching your guess.`;
     await message.reply({
-      content: `Incorrect (**${wrongs}**). ${limitNotice} You can keep guessing until time runs out.`,
+      content: `${feedback} (Incorrect **${wrongs}**)\n${limitNotice} You can keep guessing until time runs out.`,
       allowedMentions: { parse: [] },
     }).catch(() => {});
   } catch (err) {
