@@ -22,7 +22,16 @@ module.exports = {
       await interaction.deferReply({ ephemeral });
 
       // find user doc by Discord id stored in User.id
-      const u = await User.findOne({ id: targetUser.id }).lean();
+      const [u] = await User.aggregate([
+        { $match: { id: targetUser.id } },
+        { $project: {
+          _id: 0, points: 1, pulls: 1, pullsSinceLastSEC: 1,
+          cardCount: { $sum: '$cards.count' },
+          pending: { $size: { $filter: {
+            input: { $ifNull: ['$pendingAttempts', []] }, as: 'a', cond: { $ne: ['$$a.resolved', true] },
+          } } },
+        } },
+      ]).exec();
 
       const points = (u && typeof u.points === 'number') ? u.points : 0;
       const pulls = (u && typeof u.pulls === 'number') ? u.pulls : 0;
@@ -31,13 +40,8 @@ module.exports = {
       const pullsSinceLastSEC =
         (u && typeof u.pullsSinceLastSEC === 'number') ? u.pullsSinceLastSEC : 0;
 
-      const cardCount = Array.isArray(u?.cards)
-        ? u.cards.reduce((s, c) => s + (Number(c.count) || 0), 0)
-        : 0;
-
-      const pending = Array.isArray(u?.pendingAttempts)
-        ? u.pendingAttempts.filter(a => !a.resolved).length
-        : 0;
+      const cardCount = u?.cardCount || 0;
+      const pending = u?.pending || 0;
 
       const embed = new EmbedBuilder()
         .setTitle(`${targetUser.username}'s Account`)

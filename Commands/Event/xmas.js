@@ -5,6 +5,7 @@ const {
   StringSelectMenuBuilder, ComponentType, ModalBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const User = require('../../models/User');
+const { loadInventory } = require('../../utils/inventoryQueries');
 const { NUMBERED_PADORUS, PADORU_X, XMAS_X } = require('../../config/xmas2');
 const { REWARDS, VOUCHER_DEADLINE_JST, getReward } = require('../../config/xmasRewards');
 const Xmas = require('../../utils/xmas2Exchange');
@@ -93,7 +94,12 @@ function inventorySnapshot(doc) {
   };
 }
 async function getSnapshot(userId) {
-  const doc = await User.findOne({ id: String(userId) }).select('cards xmas2').lean().exec();
+  // Every hub button redraws from here. Load only Padorus and special cards.
+  const [inventory, ledger] = await Promise.all([
+    loadInventory(userId, { rarities: ['XMAS2', '???'] }),
+    User.findOne({ id: String(userId) }).select('xmas2').lean().exec(),
+  ]);
+  const doc = ledger ? { ...ledger, cards: inventory?.cards || [] } : null;
   const adventClaims = doc?.xmas2?.adventClaims || [];
   // Resume interrupted Event Pull credits idempotently when /xmas is opened.
   try { await Advent.ensureCredits(userId, adventClaims); }

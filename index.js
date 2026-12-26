@@ -8,6 +8,7 @@ const { token, mongoUri } = config;
 const { startScheduler, grantBirthdayPulls } = require('./jobs/birthdayHandout');
 const TradeListing = require('./models/TradeListing');
 const { startAcquisitionWatcher, stopAcquisitionWatcher } = require('./jobs/acquisitionWatcher');
+const dbTraffic = require('./utils/dbTraffic');
 // create client with required intents
 const client = new Client({
   intents: [
@@ -17,6 +18,7 @@ const client = new Client({
     GatewayIntentBits.GuildMembers
   ]
 });
+dbTraffic.labelClient(client);
 
 // ===================== 🌸 SAKURA EMBED THEME (CONFIGURABLE) =====================
 // Paste this block right after: const config = require('./config.json');
@@ -341,7 +343,15 @@ if (fs.existsSync(eventsPath)) {
 (async () => {
   try {
     // connect to MongoDB
-    await mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
+    await mongoose.connect(mongoUri, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      // Compress traffic to and from Atlas. zlib is built into Node.js. Set
+      // "mongoCompressors": [] in config.json to turn compression off.
+      compressors: config.mongoCompressors ?? ['zlib'],
+      monitorCommands: dbTraffic.enabled,
+    });
+    dbTraffic.start(mongoose);
     console.log('✅ Connected to MongoDB via Mongoose');
 
     // Start the universal card acquisition watcher after Mongo is ready.

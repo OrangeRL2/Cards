@@ -12,6 +12,7 @@ const {
   Colors
 } = require('discord.js');
 const { startAttemptAtomic, getDurationForStage, getStageName } = require('../../utils/liveAsync');
+const { loadInventory } = require('../../utils/inventoryQueries');
 const User = require('../../models/User');
 const { resolveCardColor, getAttributeEmoji } = require('../../config/holomemColor');
 
@@ -153,8 +154,8 @@ module.exports = {
       }
 
       // reload user just before picking
-      const user = await User.findOne({ id: userId }).lean();
-      if (!user || !Array.isArray(user.cards) || user.cards.length === 0) {
+      const user = await loadInventory(userId, { rarities: [chosenRarity] });
+      if (!user || !user.stackCount) {
         try { await interaction.editReply({ content: "You have no cards to send.", embeds: [], components: [] }); } catch {}
         return;
       }
@@ -325,8 +326,8 @@ module.exports = {
     const rawName = submitted.fields.getTextInputValue('name_field').trim();
 
     // load user and find candidate
-    const user = await User.findOne({ id: userId }).lean();
-    if (!user || !Array.isArray(user.cards) || user.cards.length === 0) {
+    const user = await loadInventory(userId, { rarities: [chosenRarity] });
+    if (!user || !user.stackCount) {
       return submitted.editReply({ content: "You have no cards to send.", embeds: [], components: [] });
     }
     const candidate = findBestCardMatch(user.cards, rawName, chosenRarity, multiOnly ? 2 : 1);

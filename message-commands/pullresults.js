@@ -16,7 +16,7 @@
 //  - Team groups are defined in TEAM_MAP below.
 //  - Only user IDs listed in TEAM_MAP may run this command.
 
-const User = require('../models/User');
+const { loadInventory } = require('../utils/inventoryQueries');
 
 const PREFIX = '!';
 const COMMAND_NAME = 'recents';
@@ -303,7 +303,7 @@ module.exports = {
 
         // Fetch user docs and Discord user objects in parallel
         const uniqueIds = Array.from(new Set(teamIds.map(String)));
-        const userDocPromises = uniqueIds.map(id => User.findOne({ id }).lean().exec());
+        const userDocPromises = uniqueIds.map(id => loadInventory(id, { rarities: SR_AND_ABOVE, acquiredSince: jstStart, dates: true }));
         const fetchUserPromises = uniqueIds.map(id => message.client.users.fetch(id).catch(() => null));
 
         const [userDocs, fetchedUsers] = await Promise.all([
@@ -379,8 +379,8 @@ module.exports = {
 
       // Non-team flow: single user (invoking user)
       const userId = message.author.id;
-      const userDoc = await User.findOne({ id: userId }).lean().exec();
-      if (!userDoc || !Array.isArray(userDoc.cards) || userDoc.cards.length === 0) {
+      const userDoc = await loadInventory(userId, { rarities: SR_AND_ABOVE, acquiredSince: jstStart, dates: true });
+      if (!userDoc?.stackCount) {
         return message.reply({ content: 'You have no cards in your inventory.' }).catch(() => {});
       }
 

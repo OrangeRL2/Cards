@@ -25,6 +25,7 @@ const mongoose = require('mongoose');
 const { Schema } = require('mongoose');
 
 const User = require('../../models/User');
+const { grantCard } = require('../../utils/inventoryQueries');
 const halEvent = require('../../utils/halEvent');
 const { addPulls } = require('../../utils/pullQuota');
 const { isFrozen } = require('../../utils/freeze');
@@ -452,48 +453,13 @@ async function addCardsToUser(userId, cards) {
   const summary = summarizeCards(cards);
   if (!summary.length) return;
 
-  let user = await User.findOneAndUpdate(
-    { id: userId },
-    { $setOnInsert: { id: userId } },
-    { upsert: true, new: true }
-  ).exec();
-
   for (const item of summary) {
-    user = await User.findOne({ id: userId }).exec();
-
-    const cardsArray = Array.isArray(user.cards) ? user.cards : [];
-    const idx = cardsArray.findIndex(
-      c => String(c.name) === item.name &&
-        String(c.rarity).toUpperCase() === item.rarity &&
-        String(c.variant || '') === String(item.variant || '')
-    );
-
-    if (idx !== -1) {
-      const update = {};
-      update[`cards.${idx}.count`] = (cardsArray[idx].count || 0) + item.count;
-      update[`cards.${idx}.lastAcquiredAt`] = new Date();
-
-      await User.updateOne(
-        { id: userId },
-        { $set: update }
-      ).exec();
-    } else {
-      await User.updateOne(
-        { id: userId },
-        {
-          $push: {
-            cards: {
-              name: item.name,
-              rarity: item.rarity,
-              variant: item.variant || null,
-              count: item.count,
-              firstAcquiredAt: new Date(),
-              lastAcquiredAt: new Date(),
-            },
-          },
-        }
-      ).exec();
-    }
+    await grantCard(userId, {
+      name: item.name,
+      rarity: item.rarity,
+      variant: item.variant || null,
+      count: item.count,
+    });
   }
 }
 
@@ -998,13 +964,13 @@ module.exports = {
       // -----------------------------
       // Add fans
       // -----------------------------
-      await User.findOneAndUpdate(
+      await User.updateOne(
         { id: userId },
         {
           $inc: { points: fans },
           $setOnInsert: { id: userId },
         },
-        { upsert: true, new: true }
+        { upsert: true }
       ).exec();
 
       // -----------------------------

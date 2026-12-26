@@ -16,7 +16,7 @@
 // - Matches card names like "Suisei 001" to oshi label "Suisei" (first token).
 // - Restricts usage to IDs listed in TEAM_MAP (same style as your recents command).
 
-const User = require('../models/User');
+const { loadInventory } = require('../utils/inventoryQueries');
 const PREFIX = '!';
 const COMMAND_NAME = 'recents-miss';
 
@@ -268,7 +268,7 @@ module.exports = {
         }
 
         const uniqueIds = Array.from(new Set(teamIds.map(String)));
-        const userDocs = await Promise.all(uniqueIds.map(id => User.findOne({ id }).lean().exec()));
+        const userDocs = await Promise.all(uniqueIds.map(id => loadInventory(id, { rarities: SR_AND_ABOVE, acquiredSince: start, dates: true })));
 
         const pulledByTeam = new Set();
         for (const uDoc of userDocs) {
@@ -304,7 +304,7 @@ module.exports = {
 
       // Single-user mode
       const userId = message.author.id;
-      const userDoc = await User.findOne({ id: userId }).lean().exec();
+      const userDoc = await loadInventory(userId, { rarities: SR_AND_ABOVE, acquiredSince: start, dates: true });
 
       const pulledByUser = pulledLabelsFromUserDoc(userDoc);
       const missing = allLabelsLower

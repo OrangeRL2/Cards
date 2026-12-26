@@ -14,7 +14,7 @@ const {
 } = require('discord.js');
 const fs = require('node:fs');
 const path = require('node:path');
-const User = require('../../models/User');
+const { loadInventory } = require('../../utils/inventoryQueries');
 const { resolveCardColor, getAttributeEmoji } = require('../../config/holomemColor');
 const pools = require('../../utils/loadImages');
 const { rarityChoices } = require('../../utils/rarities');
@@ -174,8 +174,16 @@ requireOshi: true,
   const sortBy = interaction.options.getString('sort') || 'rarity';
 
       // load user doc and owned map
-      const userDoc = await User.findOne({ id: interaction.user.id });
-      const owned = Array.isArray(userDoc?.cards) ? userDoc.cards : [];
+      const userDoc = await loadInventory(interaction.user.id, {
+        rarities: filterRNorm === 'ALL' ? null : [filterRNorm],
+      });
+      // Indexed lookup: scanning the whole inventory for every card in the game
+      // blocked the bot for large collections.
+      const cardKey = c => `${c.rarity}\0${c.name}`;
+      const owned = new Map();
+      for (const c of userDoc?.cards || []) {
+        if (!owned.has(cardKey(c))) owned.set(cardKey(c), c);
+      }
 
       // Build the complete card universe. SUN and HOLODORI use nested folders.
       const universe = [];
@@ -252,7 +260,7 @@ requireOshi: true,
       }
     }
 
-        const info = owned.find(c => c.name === card.name && c.rarity === card.rarity);
+        const info = owned.get(cardKey(card));
 
       // Missing if no record OR record exists but count is 0 or less
       if (!info) return true;

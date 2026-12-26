@@ -33,6 +33,7 @@ const {
   normalizeCardName,
   startAttemptAtomic
 } = require('../utils/liveAsync');
+const { loadInventory, loadLiveState } = require('../utils/inventoryQueries');
 
 // ---------- Constants ----------
 const PREFIX = '!';
@@ -274,7 +275,7 @@ module.exports = {
       const userId = effectiveUser.id;
       const now = Date.now();
 
-      const user = await User.findOne({ id: userId }).lean();
+      const user = await loadLiveState(userId);
       if (!user) {
         // behave like slash: just report, no resend attempt when nothing was just claimed
         return message.reply({ content: effectiveUser.id === message.author.id ? 'You have no pending live attempts.' : `**${effectiveUser.username}** has no pending live attempts.` }).catch(() => {});
@@ -422,7 +423,7 @@ module.exports = {
         : '';
 
       // ---- Re-fetch user to rebuild deterministic post-claim map ----
-      const userAfter = await User.findOne({ id: userId }).lean();
+      const userAfter = await loadLiveState(userId);
       const stageMapAfter = {};
       (userAfter?.pendingAttempts || []).forEach(a => {
         if (a.resolved) return;
@@ -542,7 +543,7 @@ module.exports = {
 
           if (opts.any) {
             // random pick flow (no modal in prefix)
-            const fresh = await User.findOne({ id: userId }).lean();
+            const fresh = await loadInventory(userId, { rarities: targetRarity ? [targetRarity] : null });
             const candidate = pickRandomOwnedCard(fresh?.cards || [], targetRarity, minCount);
             if (!candidate) {
               summary.push(`Stage ${s}: skipped (no matching owned card for random pick${targetRarity ? ` of rarity ${targetRarity}` : ''})`);
@@ -581,7 +582,7 @@ module.exports = {
             continue;
           }
 
-          const fresh2 = await User.findOne({ id: userId }).lean();
+          const fresh2 = await loadInventory(userId, { rarities: targetRarity ? [targetRarity] : null });
           const candidate = findBestCardMatch(fresh2?.cards || [], globalNameHint, targetRarity, minCount);
           if (!candidate) {
             summary.push(`Stage ${s}: no matching owned card for "${globalNameHint}"${targetRarity ? ` (rarity ${targetRarity})` : ''}`);

@@ -5,6 +5,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const halEvent = require('./halEvent');
+const { grantCard } = require('./inventoryQueries');
 
 const STAGE_FOR_RARITY = { C:1, OC:1, U:1, S:2, R:2, RR:2, SR:3, OSR:3, UR:4, OUR:4, SY:4, SEC:5 };
 const STAGE_NAMES = {1:'Galaxy',2:'SPACE',3:'CiRCLE',4:'RiNG',5:'Budokan'};
@@ -84,118 +85,28 @@ async function pickRandomFromDir(dirname) {
 async function pickRandomPCard(){ return pickRandomFromDir('P'); }
 async function pickRandomStage5Card(){ return pickRandomFromDir(STAGE5_POOL_DIRNAME); }
 
-// Inc-or-upsert card. Returns { card, path, raw } or null
+// Inc-or-upsert card. Returns { card, path, raw } or null.
+// Reads back only the affected stack. This runs up to three times per finished
+// live, so returning the whole inventory here cost several MB per claim.
 async function incOrUpsertCard(userId, name, rarity, opts = {}) {
   const session = opts.session ?? null;
-  const ts = new Date();
   const normalized = normalizeCardName(name);
 
-  const findInArray = (cards) => {
-    if (!Array.isArray(cards)) return null;
-    return cards.find(
-      c => normalizeCardName(c.name) === normalized &&
-      String(c.rarity) === String(rarity)
-    );
-  };
-
-  // 1) Fast insert-if-missing
   try {
-    const pushDoc = {
-      name: normalized,
-      rarity,
-      count: 1,
-      firstAcquiredAt: ts,
-      lastAcquiredAt: ts,
-    };
-
-    const pushFilter = {
-      id: userId,
-      $nor: [{ cards: { $elemMatch: { name: normalized, rarity } } }]
-    };
-
-    const pushUpdate = { $push: { cards: pushDoc } };
-    const pushOpts = session ? { session, returnDocument: 'after' } : { returnDocument: 'after' };
-
-    const pushedDoc = await User
-      .findOneAndUpdate(pushFilter, pushUpdate, pushOpts)
-      .lean()
-      .exec();
-
-    if (pushedDoc) {
-      const cardElem = findInArray(pushedDoc.cards);
-      if (cardElem) return { card: cardElem, path: 'push', raw: { ok: 1 } };
-    }
-  } catch (err) {
-    console.error('[incOrUpsertCard] push error', err);
-  }
-
-  // 2) Increment by _id (safe)
-  try {
-    const userDoc = await User
-      .findOne({ id: userId }, { cards: 1 }, session ? { session } : {})
+    const { created } = await grantCard(userId, { name: normalized, rarity }, { session });
+    const doc = await User
+      .findOne(
+        { id: userId },
+        { cards: { $elemMatch: { name: normalized, rarity } } },
+        session ? { session } : {}
+      )
       .lean();
-
-    if (userDoc?.cards?.length) {
-      const found = findInArray(userDoc.cards);
-      if (found) {
-        const arrayFilters = [{ 'elem._id': found._id }];
-        const incUpdate = {
-          $inc: { 'cards.$[elem].count': 1 },
-          $set: { 'cards.$[elem].lastAcquiredAt': ts },
-        };
-        const optsFNU = session ? { session, arrayFilters, returnDocument: 'after' } : { arrayFilters, returnDocument: 'after' };
-
-        const updated = await User
-          .findOneAndUpdate({ id: userId }, incUpdate, optsFNU)
-          .lean()
-          .exec();
-
-        if (updated?.cards) {
-          const updatedElem = updated.cards.find(c => String(c._id) === String(found._id));
-          if (updatedElem) return { card: updatedElem, path: 'inc-by-id', raw: { ok: 1 } };
-        }
-      }
-    }
+    const card = doc?.cards?.[0];
+    return card ? { card, path: created ? 'push' : 'inc', raw: { ok: 1 } } : null;
   } catch (err) {
-    console.error('[incOrUpsertCard] inc-by-id error', err);
-  }
-
-  // 3) Name-based fallback
-  try {
-    const arrayFilters = [{ 'elem.name': normalized, 'elem.rarity': rarity }];
-    const incUpdate = {
-      $inc: { 'cards.$[elem].count': 1 },
-      $set: { 'cards.$[elem].lastAcquiredAt': ts },
-    };
-
-    const incRes = await User.updateOne(
-      { id: userId },
-      incUpdate,
-      session ? { session, arrayFilters } : { arrayFilters }
-    ).exec();
-
-    if (modifiedCountOf(incRes) > 0) {
-      const doc = await User
-        .findOne({ id: userId }, { cards: 1 }, session ? { session } : {})
-        .lean();
-
-      const card = findInArray(doc?.cards);
-      if (card) return { card, path: 'inc', raw: incRes };
-    }
-  } catch (err) {
-    console.error('[incOrUpsertCard] fallback error', err);
-  }
-
-  // 4) Final fetch
-  try {
-    const doc2 = await User
-      .findOne({ id: userId }, { cards: 1 }, session ? { session } : {})
-      .lean();
-
-    const card2 = findInArray(doc2?.cards);
-    return card2 ? { card: card2, path: 'fetch' } : null;
-  } catch (err) {
-    console.error('[incOrUpsertCard] final-fetch error', err);
+    // Inside a transaction the driver must see the error so it can retry safely.
+    if (session) throw err;
+    console.error('[incOrUpsertCard] error', err);
     return null;
   }
 }
@@ -344,14 +255,14 @@ async function startAttemptAtomic(userId, name, rarity) {
   const res = await User.findOneAndUpdate(
     query,
     updatePipeline,
-    { returnDocument: 'after' } // same style you're already using
+    { returnDocument: 'after', projection: { pendingAttempts: { $elemMatch: { id: attemptId } } } }
   )
     .lean()
     .exec();
 
   if (!res) {
     // Determine reason (best effort, same as your old flow)
-    const u = await User.findOne({ id: userId }, { pendingAttempts: 1, cards: 1 }).lean();
+    const u = await User.findOne({ id: userId }, { pendingAttempts: 1 }).lean();
     if (u) {
       const existing = (u.pendingAttempts || []).find(
         a => !a.resolved && Number(a.stage) === Number(stage)
@@ -404,7 +315,8 @@ async function resolveAttemptAtomic(userId, attemptId) {
       let out = null;
 
       await session.withTransaction(async () => {
-        const userDoc = await User.findOne({ id: userId }).session(session).exec();
+        const userDoc = await User.findOne({ id: userId }, { pendingAttempts: { $elemMatch: { id: attemptId } } })
+          .session(session).exec();
         if (!userDoc) throw new Error('no-user');
 
         const attempt = (userDoc.pendingAttempts || []).find(a => a.id === attemptId);
@@ -606,7 +518,7 @@ async function resolveAttemptAtomic(userId, attemptId) {
   } else {
     // fallback no-session path (idempotent)
     try {
-      const snapshot = await User.findOne({ id: userId }).lean();
+      const snapshot = await User.findOne({ id: userId }, { pendingAttempts: { $elemMatch: { id: attemptId } } }).lean();
       if (!snapshot) return { success: false, reason: 'no-user' };
 
       const attempt = (snapshot.pendingAttempts || []).find(a => a.id === attemptId);

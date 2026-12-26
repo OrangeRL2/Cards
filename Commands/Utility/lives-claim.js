@@ -19,6 +19,7 @@ const {
   normalizeCardName
 } = require('../../utils/liveAsync');
 const { startAttemptAtomic } = require('../../utils/liveAsync');
+const { loadInventory, loadLiveState } = require('../../utils/inventoryQueries');
 
 // Attribute emoji helper (emoji-only)
 function attrEmoji(name, rarity) {
@@ -101,7 +102,7 @@ module.exports = {
     await interaction.deferReply({ ephemeral: false });
     const userId = interaction.user.id;
 
-    const user = await User.findOne({ id: userId }).lean();
+    const user = await loadLiveState(userId);
     if (!user) return interaction.editReply({ content: 'You have no pending live attempts.' });
 
     const now = Date.now();
@@ -241,7 +242,7 @@ module.exports = {
     const moreNotice = readyAttempts.length > MAX_PROCESS ? `\n\n(Processed ${MAX_PROCESS} of ${readyAttempts.length} ready attempts — run again to claim the rest.)` : '';
 
     // Re-fetch user to show current pending attempts after processing and rebuild deterministic stageMap
-    const userAfter = await User.findOne({ id: userId }).lean();
+    const userAfter = await loadLiveState(userId);
     const stageMapAfter = {};
     (userAfter?.pendingAttempts || []).forEach(a => {
       if (a.resolved) return;
@@ -360,7 +361,7 @@ module.exports = {
   // DO NOT defer the button interaction here. If we need to show a modal,
   // showModal must be called on the original interaction before any reply/deferral.
   // We'll decide later whether to reply or followUp based on whether a modal was shown.
-  const freshUser = await User.findOne({ id: userId }).lean();
+  const freshUser = await loadLiveState(userId);
   const stagesToProcess = eligibleStages.filter(s => {
     const slot = (freshUser?.pendingAttempts || []).find(a => !a.resolved && Number(a.stage) === Number(s));
     return !slot;
@@ -387,7 +388,7 @@ module.exports = {
 
     if (opts.any) {
       // random pick flow (no modal)
-      const fresh = await User.findOne({ id: userId }).lean();
+      const fresh = await loadInventory(userId, { rarities: targetRarity ? [targetRarity] : null });
       const candidate = pickRandomOwnedCard(fresh.cards || [], targetRarity, minCount);
       if (!candidate) {
         summary.push(`Stage ${s}: skipped (no matching owned card for random pick${targetRarity ? ` of rarity ${targetRarity}` : ''})`);
@@ -460,7 +461,7 @@ try {
 }
 
 const rawName = submitted.fields.getTextInputValue('name_field').trim();
-const fresh2 = await User.findOne({ id: userId }).lean();
+const fresh2 = await loadInventory(userId, { rarities: targetRarity ? [targetRarity] : null });
 const candidate = findBestCardMatch(fresh2.cards || [], rawName, targetRarity, minCount);
 
 if (!candidate) {

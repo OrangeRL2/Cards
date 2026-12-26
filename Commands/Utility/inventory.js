@@ -19,7 +19,7 @@ const {
   getIslandFolder,
 } = require('../../config/summer-cards');
 
-const User = require('../../models/User');
+const { loadInventory } = require('../../utils/inventoryQueries');
 const { rarityChoices } = require('../../utils/rarities');
 const { artRarity, artworkExtension } = require('../../config/unknownCards');
 const { resolveCardColor, getAttributeEmoji } = require('../../config/holomemColor');
@@ -289,9 +289,14 @@ module.exports = {
     const multiFilter = interaction.options.getBoolean('multi'); // true, false, or null
     const lockedOnly = interaction.options.getBoolean('lockedonly') === true;
 
-    const userDoc = await User.findOne({ id: targetUser.id });
+    const userDoc = await loadInventory(targetUser.id, {
+      rarities: filterR ? [filterR] : null,
+      lockedOnly,
+      dates: sortBy === 'newest' || sortBy === 'oldest',
+      totals: true,
+    });
 
-    if (!userDoc || !userDoc.cards || userDoc.cards.length === 0) {
+    if (!userDoc || !userDoc.stackCount) {
       return interaction.editReply({
         content: targetUser.id === interaction.user.id
           ? 'No cards yet. Use `/pull`!'
@@ -345,9 +350,9 @@ module.exports = {
     }
 
     // Totals
-    const totalCards = allEntries.reduce((sum, e) => sum + e.count, 0);
+    const totalCards = userDoc.totalCards;
     const filteredCards = entries.reduce((sum, e) => sum + e.count, 0);
-    const lockedTotal = allEntries.filter(e => e.locked).reduce((sum, e) => sum + e.count, 0);
+    const lockedTotal = userDoc.lockedTotal;
 
     // Sorting
     if (sortBy === 'newest') {

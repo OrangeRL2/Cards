@@ -9,7 +9,7 @@ const {
   Colors,
 } = require('discord.js');
 
-const User = require('../../models/User');
+const { loadInventory } = require('../../utils/inventoryQueries');
 const { normalizeCards } = require('../../utils/normalizeCards');
 const { resolveCardColor, getAttributeEmoji } = require('../../config/holomemColor');
 const { rarityChoices, resolveRarityOptions } = require('../../utils/rarities');
@@ -184,8 +184,8 @@ module.exports = {
 
     try {
       const [youDoc, themDoc] = await Promise.all([
-        User.findOne({ id: interaction.user.id }),
-        User.findOne({ id: targetUser.id }),
+        loadInventory(interaction.user.id, { rarities: targetAllRarities ? null : [filterRNorm] }),
+        loadInventory(targetUser.id, { rarities: targetAllRarities ? null : [filterRNorm] }),
       ]);
 
       const youCards = normalizeCards(youDoc?.cards).filter(c => !isExcludedCardName(c.name));

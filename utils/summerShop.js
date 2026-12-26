@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const User = require('../models/User');
+const { grantCard } = require('./inventoryQueries');
 const SummerUser = require('../models/SummerUser');
 const PullQuota = require('../models/PullQuota');
 const { SUMMER_CARDS, normalizeIsland } = require('../config/summer-cards');
@@ -44,40 +45,7 @@ async function addCardsToUser(userId, cards) {
   ).exec();
 
   for (const item of summary) {
-    const existing = await User.findOne(
-      { id: userId, cards: { $elemMatch: { name: item.name, rarity: item.rarity } } },
-      { cards: 1 }
-    ).lean().exec();
-
-    const index = existing?.cards?.findIndex(card =>
-      String(card.name) === item.name && String(card.rarity) === item.rarity
-    ) ?? -1;
-
-    if (index >= 0) {
-      await User.updateOne(
-        { id: userId },
-        {
-          $inc: { [`cards.${index}.count`]: item.count },
-          $set: { [`cards.${index}.lastAcquiredAt`]: now },
-        }
-      ).exec();
-    } else {
-      await User.updateOne(
-        { id: userId },
-        {
-          $push: {
-            cards: {
-              name: item.name,
-              rarity: item.rarity,
-              count: item.count,
-              firstAcquiredAt: now,
-              lastAcquiredAt: now,
-              locked: false,
-            },
-          },
-        }
-      ).exec();
-    }
+    await grantCard(userId, { name: item.name, rarity: item.rarity, count: item.count }, { now });
   }
 }
 

@@ -25,6 +25,7 @@ const {
 } = require('discord.js');
 const { addOshiOsrToUser } = require('../utils/oshiRewards');
 const { postStreamResults } = require('../utils/postStreamResults');
+const { loadInventory, loadOwnedRarities, grantCard, spendCards } = require('../utils/inventoryQueries');
 const { BIRTHDAY_FOLDER, filterBirthdayFilesForCurrentMonth } = require('../utils/birthdayPool');
 
 const ASSETS_BASE = path.join(__dirname, '..', 'assets', 'images');
@@ -524,7 +525,7 @@ function cartText(session, member = false) {
 }
 
 async function getOwnedSubCards(userId, rarity, includeLocked = false) {
-  const user = await User.findOne({ id: userId }).lean();
+  const user = await loadInventory(userId, { rarities: [rarity] });
   if (!user) return [];
   return (user.cards || [])
     .filter(c => c.rarity === rarity && Number(c.count || 0) > 0 && (includeLocked || !c.locked))
@@ -539,8 +540,7 @@ async function showSubRarityMenu(interaction, eventId, userId, useUpdate = true)
   let session = getSession(subSessions, eventId, userId);
   if (!session) session = createSession(subSessions, eventId, userId, { cart: new Map(), rarity: null, page: 0, optionMap: new Map() });
 
-  const user = await User.findOne({ id: userId }).lean();
-  const available = new Set((user?.cards || []).filter(c => SUB_RARITIES.includes(c.rarity) && c.count > 0 && !c.locked).map(c => c.rarity));
+  const available = await loadOwnedRarities(userId, SUB_RARITIES);
   if (!available.size && !session.cart.size) {
     const payload = { content: 'You have no unlocked SR+ cards available to gift.', components: [] };
     return useUpdate ? safeUpdate(interaction, payload) : ephemeralReply(interaction, payload);
@@ -629,7 +629,7 @@ async function handleSubCardSelection(interaction, eventId, userId, token) {
   const selected = session.optionMap?.get(token);
   if (!selected) return safeUpdate(interaction, { content: 'That card selection expired. Please reopen the card list.', components: [] });
 
-  const user = await User.findOne({ id: userId }).lean();
+  const user = await loadInventory(userId, { rarities: [selected.rarity] });
   const card = (user?.cards || []).find(c => c.name === selected.name && c.rarity === selected.rarity && c.count > 0 && !c.locked);
   if (!card) return safeUpdate(interaction, { content: 'That card is no longer available or is locked.', components: [] });
 
@@ -676,29 +676,32 @@ async function confirmNormalSub(interaction, eventId, userId) {
   let member = false;
   try {
     await dbSession.withTransaction(async () => {
+      // MongoDB may run this callback again after a temporary error. Start from
+      // zero each time, or a retried Sub is counted more than once.
+      awarded = 0; baseTotal = 0; cardCount = 0;
       const ev = await StreamEvent.findOne({ eventId }).session(dbSession);
       if (!ev || ev.status !== 'active' || new Date(ev.endsAt).getTime() <= Date.now()) throw new Error('This stream is no longer active.');
-      const user = await User.findOne({ id: userId }).session(dbSession);
+      const user = await loadInventory(userId, { rarities: new Set(requested.map(r => r.rarity)), session: dbSession });
       if (!user) throw new Error('User inventory not found.');
       const oshiDoc = await Oshi.findOne({ userId }).session(dbSession).lean();
       const state = getUserState(ev, userId, true);
       member = membershipInfo(oshiDoc, ev, state).active;
 
       const logCards = [];
+      const spends = [];
       for (const req of requested) {
         const card = user.cards.find(c => c.name === req.name && c.rarity === req.rarity);
         if (!card || card.locked || Number(card.count || 0) < req.count) throw new Error(`[${req.rarity}] ${req.name} is no longer available in the requested quantity.`);
         const baseEach = SUB_VALUES[req.rarity];
         if (!baseEach) throw new Error(`${req.rarity} is not valid for Sub.`);
         const finalEach = memberAdjustedCardValue(baseEach, member);
-        card.count -= req.count;
+        spends.push({ card, count: req.count });
         baseTotal += baseEach * req.count;
         awarded += finalEach * req.count;
         cardCount += req.count;
         logCards.push({ name: req.name, rarity: req.rarity, count: req.count, baseHappinessEach: baseEach, finalHappinessEach: finalEach });
       }
-      user.cards = user.cards.filter(c => Number(c.count || 0) > 0);
-      await user.save({ session: dbSession });
+      await spendCards(userId, spends, { session: dbSession });
 
       state.happiness += awarded;
       state.subCardsGifted += cardCount;
@@ -754,10 +757,7 @@ async function showMassRarityMenu(interaction, eventId, userId, useUpdate = true
   let session = getSession(massSessions, eventId, userId);
   if (!session) session = createSession(massSessions, eventId, userId, { rarity: null, quantity: null, multiOnly: true, allowLocked: false, preview: null });
 
-  const user = await User.findOne({ id: userId }).lean();
-  const available = new Set((user?.cards || [])
-    .filter(c => MASS_RARITIES.has(c.rarity) && Number(c.count || 0) > 0)
-    .map(c => c.rarity));
+  const available = await loadOwnedRarities(userId, SUB_RARITIES, { includeLocked: true });
   const options = SUB_RARITIES
     .filter(r => available.has(r))
     .map(r => ({ label: `${r} — ${SUB_VALUES[r]} Happiness each`, value: r }));
@@ -785,7 +785,7 @@ async function showMassConfig(interaction, eventId, userId, useUpdate = true) {
   let session = getSession(massSessions, eventId, userId);
   if (!session) session = createSession(massSessions, eventId, userId, { rarity: null, quantity: null, multiOnly: true, allowLocked: false, preview: null });
   if (!session.rarity || !SUB_RARITIES.includes(session.rarity)) return showMassRarityMenu(interaction, eventId, userId, useUpdate);
-  const user = await User.findOne({ id: userId }).lean();
+  const user = await loadInventory(userId, { rarities: [session.rarity] });
   const total = totalAvailableCopies(massEligibleStacks(user, session));
   if (session.quantity && session.quantity > total) session.quantity = null;
 
@@ -847,7 +847,7 @@ async function showMassPreview(interaction, eventId, userId) {
   const ev = await requireActiveEvent(eventId);
   const session = getSession(massSessions, eventId, userId);
   if (!session?.quantity) return showMassConfig(interaction, eventId, userId, true);
-  const user = await User.findOne({ id: userId }).lean();
+  const user = await loadInventory(userId, { rarities: [session.rarity] });
   const stacks = massEligibleStacks(user, session);
   const total = totalAvailableCopies(stacks);
   if (session.quantity > total) return safeUpdate(interaction, { content: `Only ${total} eligible copies remain. Choose a new quantity.`, components: [] });
@@ -888,22 +888,22 @@ async function confirmMassSub(interaction, eventId, userId) {
     await dbSession.withTransaction(async () => {
       const ev = await StreamEvent.findOne({ eventId }).session(dbSession);
       if (!ev || ev.status !== 'active' || new Date(ev.endsAt).getTime() <= Date.now()) throw new Error('This stream is no longer active.');
-      const user = await User.findOne({ id: userId }).session(dbSession);
+      const user = await loadInventory(userId, { rarities: [mass.rarity], session: dbSession });
       if (!user) throw new Error('User inventory not found.');
       const oshiDoc = await Oshi.findOne({ userId }).session(dbSession).lean();
       const state = getUserState(ev, userId, true);
       member = membershipInfo(oshiDoc, ev, state).active;
 
+      const spends = [];
       for (const req of preview) {
         const card = user.cards.find(c => c.name === req.name && c.rarity === req.rarity);
         if (!card || !MASS_RARITIES.has(card.rarity) || card.rarity !== mass.rarity) throw new Error(`[${req.rarity}] ${req.name} is no longer available.`);
         if (!mass.allowLocked && card.locked) throw new Error(`[${req.rarity}] ${req.name} is now locked. Generate a new preview.`);
         if (Number(card.count || 0) < req.count) throw new Error(`[${req.rarity}] ${req.name} no longer has enough copies.`);
         if (mass.multiOnly && Number(card.count || 0) - req.count < 1) throw new Error(`[${req.rarity}] ${req.name} can no longer satisfy Multi only.`);
-        card.count -= req.count;
+        spends.push({ card, count: req.count });
       }
-      user.cards = user.cards.filter(c => Number(c.count || 0) > 0);
-      await user.save({ session: dbSession });
+      await spendCards(userId, spends, { session: dbSession });
 
       const baseEach = SUB_VALUES[mass.rarity];
       const finalEach = memberAdjustedCardValue(baseEach, member);
@@ -952,7 +952,7 @@ async function showSecGiftMenu(interaction, eventId, userId, useUpdate = false) 
     return useUpdate ? safeUpdate(interaction, payload) : ephemeralReply(interaction, payload);
   }
 
-  const user = await User.findOne({ id: userId }).lean();
+  const user = await loadInventory(userId, { rarities: ['SEC'] });
   const cards = (user?.cards || []).filter(c => c.rarity === 'SEC' && c.count > 0 && !c.locked)
     .map(c => ({ ...c, streamMemberId: streamMemberForCard(c.name, ev) }))
     .filter(c => c.streamMemberId)
@@ -1013,12 +1013,10 @@ async function confirmSecGift(interaction, eventId, userId) {
       const actualMember = streamMemberForCard(selected.name, ev);
       if (!actualMember || actualMember !== selected.memberOshiId) throw new Error('That SEC no longer matches a member of this stream.');
 
-      const user = await User.findOne({ id: userId }).session(dbSession);
+      const user = await loadInventory(userId, { rarities: ['SEC'], session: dbSession });
       const card = user?.cards?.find(c => c.name === selected.name && c.rarity === 'SEC');
       if (!card || card.locked || card.count < 1) throw new Error('That SEC is no longer available or is locked.');
-      card.count -= 1;
-      user.cards = user.cards.filter(c => Number(c.count || 0) > 0);
-      await user.save({ session: dbSession });
+      await spendCards(userId, [{ card, count: 1 }], { session: dbSession });
 
       state.memberOshiId = actualMember;
       state.memberSince = new Date();
@@ -1425,21 +1423,7 @@ async function pickCardByWeightedRarity(weightMap, oshiLabel, opts = {}) {
 }
 
 async function addCardToUser(userId, cardName, rarity, count = 1) {
-  const session = await mongoose.startSession();
-  try {
-    await session.withTransaction(async () => {
-      let user = await User.findOne({ id: userId }).session(session);
-      if (!user) user = new User({ id: userId, cards: [] });
-      const card = (user.cards || []).find(c => c.name === cardName && c.rarity === rarity);
-      if (card) {
-        card.count = (card.count || 0) + count;
-        card.lastAcquiredAt = new Date();
-      } else {
-        user.cards.push({ name: cardName, rarity, count, firstAcquiredAt: new Date(), lastAcquiredAt: new Date() });
-      }
-      await user.save({ session });
-    });
-  } finally { await session.endSession(); }
+  await grantCard(userId, { name: cardName, rarity, count });
 }
 
 async function settleEndedEvents(client = null) {
