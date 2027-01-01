@@ -55,6 +55,7 @@ const activeRounds = new Map();
 const activePersonalRounds = new Map();
 const PERSONAL_SECONDS = 60;
 const PERSONAL_DAILY_SUMMONS = 2;
+const BONUS_CONFIRM_MS = 30_000;
 const UNLIMITED_PERSONAL_USERS = new Set(HOLDO_GUESS.unlimitedUserIds.map(String));
 // Snapshot the specific privileged role at personal-round creation. Discord.js
 // exposes either a GuildMember role cache or raw API member role IDs.
@@ -408,6 +409,48 @@ async function refundPersonalGuessAttempt(userId, dayJST, charged) {
   }
 }
 
+// Ask before spending a bonus summon. Nothing is charged unless the player
+// presses the confirm button, so cancelling or ignoring the prompt is free.
+async function confirmBonusSummon(interaction, userId, storedBonus, capReached) {
+  const uid = crypto.randomBytes(6).toString('hex');
+  const yes = `hbonus:yes:${uid}:${userId}`;
+  const no = `hbonus:no:${uid}:${userId}`;
+  const reason = capReached
+    ? `You already received ${DAILY_REWARD_LIMIT} Guess Challenge rewards today, so your ordinary summons are locked until midnight JST.`
+    : 'You have used your ordinary summons for today.';
+  const reply = await interaction.editReply({
+    content: `<@${userId}> ⚠️ **You are about to use a bonus Guess summon. Are you sure?**\n${reason}\n` +
+      `Bonus summons available: **${storedBonus}**. It is used up even if you fail.`,
+    components: [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(yes).setLabel('Use bonus summon').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(no).setLabel('Cancel').setStyle(ButtonStyle.Secondary)
+    )],
+    allowedMentions: { parse: [] },
+  });
+
+  let button;
+  try {
+    button = await reply.awaitMessageComponent({
+      filter: i => {
+        if (i.customId !== yes && i.customId !== no) return false;
+        if (String(i.user.id) === userId) return true;
+        i.reply({ content: 'This confirmation belongs to another player.', ephemeral: true }).catch(() => {});
+        return false;
+      },
+      time: BONUS_CONFIRM_MS,
+    });
+  } catch {
+    await interaction.editReply({ content: 'Confirmation expired. Your bonus Guess summon was not used.', components: [] }).catch(() => {});
+    return false;
+  }
+  if (button.customId === no) {
+    await button.update({ content: 'Cancelled. Your bonus Guess summon was not used.', components: [] });
+    return false;
+  }
+  await button.update({ content: 'Starting your personal guess...', components: [] });
+  return true;
+}
+
 async function startPersonalGuess(interaction, mode = 'random') {
   const userId = String(interaction.user.id);
   const unlimited = hasUnlimitedPersonalGuesses(userId);
@@ -432,6 +475,18 @@ async function startPersonalGuess(interaction, mode = 'random') {
     if (!unlimited && awarded >= DAILY_REWARD_LIMIT && storedBonus <= 0) {
       await interaction.editReply(`You already received ${DAILY_REWARD_LIMIT} Guess Challenge rewards today (JST), and have no bonus Guess summons.`);
       return { success: false, reason: 'REWARD_CAP' };
+    }
+    let bonusConfirmed = false;
+    if (!unlimited && storedBonus > 0) {
+      const capReached = awarded >= DAILY_REWARD_LIMIT;
+      const today = capReached ? null : await HolodoriPersonalGuessDay
+        .findOne({ userId, dayJST: jstDayKey() }).select('summons').lean().exec();
+      if (capReached || Number(today?.summons || 0) >= PERSONAL_DAILY_SUMMONS) {
+        if (!await confirmBonusSummon(interaction, userId, storedBonus, capReached)) {
+          return { success: false, reason: 'BONUS_NOT_CONFIRMED' };
+        }
+        bonusConfirmed = true;
+      }
     }
     const requestedMode = PERSONAL_MODES.includes(mode) ? mode : 'random';
     // BW and 30px are jacket-based visual variations. They use the exact
@@ -460,7 +515,8 @@ async function startPersonalGuess(interaction, mode = 'random') {
         ).lean().exec();
         if (usage) charged = 'normal';
       }
-      if (!charged) {
+      // Never spend a bonus summon the player has not agreed to use.
+      if (!charged && bonusConfirmed) {
         const spent = await User.findOneAndUpdate(
           { id: userId, holodoriBonusGuesses: { $gt: 0 } },
           { $inc: { holodoriBonusGuesses: -1 } },
@@ -469,7 +525,12 @@ async function startPersonalGuess(interaction, mode = 'random') {
         if (spent) charged = 'bonus';
       }
       if (!charged) {
-        await interaction.editReply('You have used your ordinary personal guesses for today and have no bonus Guess summons left.');
+        await interaction.editReply({
+          content: storedBonus > 0 && !bonusConfirmed
+            ? 'Your ordinary summons for today have just run out. Nothing was used. Run the command again to use a bonus Guess summon.'
+            : 'You have used your ordinary personal guesses for today and have no bonus Guess summons left.',
+          components: [],
+        });
         return { success: false, reason: 'DAILY_LIMIT' };
       }
     }
@@ -484,7 +545,8 @@ async function startPersonalGuess(interaction, mode = 'random') {
     }
     round.channelId = String(interaction.channelId);
     round.guildId = String(interaction.guildId);
-    const msg = await interaction.editReply(challengePayload(round));
+    // Clear the confirmation text if there was one.
+    const msg = await interaction.editReply({ content: null, components: [], ...challengePayload(round) });
     startRoundClock(round, msg, payload => interaction.editReply(payload));
     round.messageId = msg?.id || null;
     activePersonalRounds.set(userId, round);
@@ -498,7 +560,7 @@ async function startPersonalGuess(interaction, mode = 'random') {
     if (charged && dayJST) {
       await refundPersonalGuessAttempt(userId, dayJST, charged).catch(e => console.error('[guess] summon refund failed:', e));
     }
-    await interaction.editReply({ content: 'Could not summon a personal guess. Your attempt was refunded if charged.', embeds: [], files: [] }).catch(() => {});
+    await interaction.editReply({ content: 'Could not summon a personal guess. Your attempt was refunded if charged.', embeds: [], files: [], components: [] }).catch(() => {});
     return { success: false, reason: 'FAILED', error: err };
   }
 }

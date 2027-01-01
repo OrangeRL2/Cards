@@ -186,7 +186,7 @@ async function combine(interaction, { keepOneOverride = null, fromHub = false, s
     : Boolean(keepOneOverride);
   const onlyCard = interaction.options?.getString?.('card') || '';
   installLocalImageTransport(interaction);
-  if (!interaction.deferred && !interaction.replied) await interaction.deferReply({ ephemeral: true });
+  if (!interaction.deferred && !interaction.replied) await interaction.deferReply();
   const back = fromHub ? [navRow(session, userId)] : [];
   let savedReward = null;
   try {
