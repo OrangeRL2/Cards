@@ -6,6 +6,7 @@ const REWARDS = Object.freeze([
  {key:'signed5',label:'Signed 5★ HOLODORI',cost:15,requiredGroups:[[19],[16,17]],detail:'Choose a signed 5★ HOLODORI card.'},
  {key:'bday',label:'BDAY',cost:15,requiredGroups:[[16,17]],detail:'Choose any available BDAY card.'},
  {key:'unsigned5',label:'Unsigned 5★ HOLODORI',cost:15,requiredGroups:[[16,17]],detail:'Choose an unsigned 5★ HOLODORI card.'},
+ {key:'sp',label:'SP',cost:15,requiredGroups:[[15,16]],detail:'Choose any available SP card.'},
  {key:'hr',label:'HR',cost:15},
  {key:'our',label:'OUR',cost:12},
  {key:'ur',label:'UR',cost:10},
